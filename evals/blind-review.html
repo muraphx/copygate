@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CopyGate Blind A/B Review Workbench</title>
+<style>
+  :root {
+    --bg: #f4f4f1;
+    --surface: #ffffff;
+    --surface-muted: #ecece7;
+    --ink: #141413;
+    --ink-muted: #565550;
+    --border: #d5d4cd;
+    --border-strong: #141413;
+    --accent: #0f4c5c;
+    --accent-soft: #e2eff2;
+    --danger: #b42318;
+    --danger-soft: #feeceb;
+    --pass: #116b3b;
+    --pass-soft: #e5f5ec;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  header {
+    background: var(--ink);
+    color: #f7f7f4;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 2px solid #000;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-family: var(--mono);
+  }
+  .brand .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 7px;
+    border: 1px solid #5c5b55;
+    color: #d7d6cf;
+    text-transform: uppercase;
+  }
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  main {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 20px 24px 64px;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--surface-muted);
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #0b3945;
+  }
+  .btn-dark {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .btn-dark:hover:not(:disabled) {
+    background: #2b2b28;
+  }
+  .btn-selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-small {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .dropzone {
+    border: 2px dashed var(--border-strong);
+    background: var(--surface);
+    padding: 40px 24px;
+    text-align: center;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+  .dropzone.dragover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .dropzone h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+  }
+  .dropzone p {
+    margin: 0 0 18px;
+    color: var(--ink-muted);
+    max-width: 620px;
+    margin-inline: auto;
+  }
+  .drop-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .reviewer-row {
+    margin-top: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .reviewer-row input {
+    border: 1px solid var(--border-strong);
+    padding: 6px 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .hidden { display: none !important; }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    color: var(--ink);
+  }
+  .brief-strip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .brief-strip .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .brief-strip .summary {
+    font-size: 14px;
+    margin: 0;
+  }
+  .stage-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .stage-tab {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .stage-tab.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .stage-tab .step-num {
+    display: inline-block;
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  .timer-box {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .timer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .timer-bar-track {
+    width: 100%;
+    height: 8px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .timer-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 50ms linear;
+  }
+  .preview-curtain {
+    border: 1px solid var(--border);
+    background: #1b1b19;
+    color: #e6e5de;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    font-family: var(--mono);
+  }
+  .preview-frame-wrap {
+    border: 1px solid var(--border);
+    background: #fff;
+    overflow: auto;
+    position: relative;
+  }
+  .preview-frame-wrap.mobile-mode iframe {
+    width: 390px;
+    margin: 0 auto;
+    display: block;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+  iframe.sandbox-preview {
+    width: 100%;
+    height: 460px;
+    border: 0;
+    background: #fff;
+  }
+  .five-sec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .q-card {
+    border: 1px solid var(--border);
+    padding: 14px;
+    background: var(--bg);
+  }
+  .q-card h3 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-family: var(--mono);
+  }
+  .q-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 0;
+    border-top: 1px solid var(--border);
+  }
+  .q-item:first-of-type { border-top: 0; }
+  .q-prompt {
+    font-size: 13px;
+  }
+  .q-prompt small {
+    display: block;
+    color: var(--ink-muted);
+    font-size: 11px;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .option-col {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+  }
+  .option-head {
+    padding: 10px 14px;
+    background: var(--surface-muted);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-weight: 700;
+  }
+  .slot-list {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 460px;
+    overflow: auto;
+  }
+  .slot-row {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    background: var(--bg);
+  }
+  .slot-row .slot-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-bottom: 3px;
+  }
+  .vote-bar {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+  }
+  .vote-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .tag-list {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tag-chip {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    padding: 5px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .tag-chip.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .redpen-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .token-box {
+    border: 1px solid var(--border);
+    padding: 14px;
+    background: var(--surface);
+    line-height: 2.1;
+    user-select: none;
+    max-height: 360px;
+    overflow: auto;
+  }
+  .word-token {
+    display: inline-block;
+    padding: 1px 4px;
+    margin: 1px 2px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .word-token:hover {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+  .word-token.struck {
+    text-decoration: line-through;
+    color: var(--danger);
+    background: var(--danger-soft);
+    border-color: var(--danger);
+  }
+  .redpen-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-top: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .notes-box {
+    margin-top: 16px;
+  }
+  .notes-box label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 12px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .notes-box textarea {
+    width: 100%;
+    min-height: 76px;
+    padding: 10px;
+    border: 1px solid var(--border-strong);
+    font-family: var(--sans);
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 12px;
+    margin-top: 12px;
+  }
+  .summary-table th, .summary-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  .summary-table th {
+    background: var(--surface-muted);
+  }
+  .kbd {
+    display: inline-block;
+    border: 1px solid var(--border-strong);
+    padding: 1px 5px;
+    font-family: var(--mono);
+    font-size: 10px;
+    background: var(--bg);
+  }
+  .status-pass { color: var(--pass); font-weight: 700; }
+  .status-fail { color: var(--danger); font-weight: 700; }
+  @media (max-width: 960px) {
+    .compare-grid, .five-sec-grid, .redpen-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>COPYGATE // BLIND REVIEW</h1>
+    <span class="tag">Zero-Backend Local Workbench</span>
+  </div>
+  <div class="header-meta">
+    <span id="hdrProgress">No session loaded</span>
+    <button type="button" id="btnExportHeader" class="btn btn-primary btn-small hidden">Export JSON</button>
+  </div>
+</header>
+
+<main>
+  <section id="loaderSection" class="panel">
+    <div id="dropzone" class="dropzone" tabindex="0" role="region" aria-label="Drop evaluation file here">
+      <h2>Load Eval Run or Blind Bundle</h2>
+      <p>
+        Drop a CopyGate JSON bundle, eval run JSON, or JSONL results file.
+        Pairs are shuffled blindly with a deterministic seed so Option A and Option B
+        never reveal condition labels during evaluation.
+      </p>
+      <div class="drop-actions">
+        <button type="button" id="btnPickFile" class="btn btn-primary">Choose JSON / JSONL File</button>
+        <button type="button" id="btnLoadDemo" class="btn">Load Built-In 3-Surface Sample</button>
+        <input type="file" id="fileInput" accept=".json,.jsonl" class="hidden" />
+      </div>
+      <div class="reviewer-row">
+        <label for="reviewerIdInput">Reviewer ID:</label>
+        <input id="reviewerIdInput" type="text" value="reviewer-01" />
+        <label for="seedInput">Shuffle Seed:</label>
+        <input id="seedInput" type="number" value="20261222" style="width: 110px;" />
+      </div>
+    </div>
+  </section>
+
+  <section id="workspaceSection" class="hidden">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button type="button" id="btnPrevPair" class="btn btn-small">Prev</button>
+        <span id="pairCounter" class="pill">Pair 1 / 1</span>
+        <button type="button" id="btnNextPair" class="btn btn-small">Next</button>
+        <span id="metaSurface" class="pill">surface</span>
+        <span id="metaLocale" class="pill">locale</span>
+        <span id="metaBriefId" class="pill">brief_id</span>
+      </div>
+      <div class="toolbar-group">
+        <span class="pill">Shortcuts: <span class="kbd">1</span> A <span class="kbd">2</span> B <span class="kbd">3</span> Tie <span class="kbd">Space</span> 5s Timer</span>
+        <button type="button" id="btnFinishReview" class="btn btn-dark btn-small">Review Summary &amp; Export</button>
+      </div>
+    </div>
+
+    <div class="brief-strip">
+      <div class="label">Task Brief Context (Blind: Model &amp; Condition Hidden)</div>
+      <p id="briefSummaryText" class="summary"></p>
+    </div>
+
+    <div class="stage-tabs" role="tablist" aria-label="Evaluation stages">
+      <button type="button" class="stage-tab active" data-stage="1" role="tab" aria-selected="true">
+        <span class="step-num">1.</span>5-Second Comprehension Test
+      </button>
+      <button type="button" class="stage-tab" data-stage="2" role="tab" aria-selected="false">
+        <span class="step-num">2.</span>Side-by-Side Comparison &amp; Blind Vote
+      </button>
+      <button type="button" class="stage-tab" data-stage="3" role="tab" aria-selected="false">
+        <span class="step-num">3.</span>Red-Pen Residual Cut (%) &amp; Notes
+      </button>
+    </div>
+
+    <!-- Stage 1: 5-Second Test -->
+    <div id="stage1" class="panel">
+      <div class="timer-box">
+        <div class="timer-header">
+          <div>
+            <strong>5-Second Comprehension Test</strong>
+            <span id="timerStatusText" style="margin-left:10px; font-family:var(--mono); color:var(--ink-muted);">Ready</span>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" id="btnStart5sA" class="btn btn-primary btn-small">Start 5s Test: Option A</button>
+            <button type="button" id="btnStart5sB" class="btn btn-primary btn-small">Start 5s Test: Option B</button>
+            <button type="button" id="btnStop5s" class="btn btn-small" disabled>Hide Now</button>
+          </div>
+        </div>
+        <div class="timer-bar-track" aria-hidden="true">
+          <div id="timerBarFill" class="timer-bar-fill"></div>
+        </div>
+        <div id="fiveSecCurtain" class="preview-curtain">
+          <div>Preview hidden for blind 5-second test.</div>
+          <div style="margin-top:6px; font-size:12px; color:#a8a69e;">Click "Start 5s Test: Option A" or "Option B" to reveal for exactly 5.0 seconds.</div>
+        </div>
+        <div id="fiveSecViewport" class="preview-frame-wrap hidden">
+          <iframe id="fiveSecIframe" class="sandbox-preview" sandbox="allow-same-origin" title="5-second timed preview"></iframe>
+        </div>
+      </div>
+
+      <div class="five-sec-grid">
+        <div class="q-card" id="fiveSecCardA">
+          <h3>Option A: 5-Second Comprehension Verdict</h3>
+          <div class="q-item">
+            <div class="q-prompt">1. What is this product or screen?<small id="ansWhatA"></small></div>
+            <div>
+              <button type="button" class="btn btn-small" data-5s="A:what:true">Yes</button>
+              <button type="button" class="btn btn-small" data-5s="A:what:false">No</button>
+            </div>
+          </div>
+          <div class="q-item">
+            <div class="q-prompt">2. Who is it for?<small id="ansWhoA"></small></div>
+            <div>
+              <button type="button" class="btn btn-small" data-5s="A:who:true">Yes</button>
+              <button type="button" class="btn btn-small" data-5s="A:who:false">No</button>
+            </div>
+          </div>
+          <div class="q-item">
+            <div class="q-prompt">3. What is the primary action?<small id="ansActionA"></small></div>
+            <div>
+              <button type="button" class="btn btn-small" data-5s="A:action:true">Yes</button>
+              <button type="button" class="btn btn-small" data-5s="A:action:false">No</button>
+            </div>
+          </div>
+          <div class="q-item">
+            <div class="q-prompt"><strong>Overall 5-Second Pass (All 3 Yes)</strong></div>
+            <span id="fiveSecOverallA" class="pill">Pending</span>
+          </div>
+        </div>
+
+        <div class="q-card" id="fiveSecCardB">
+          <h3>Option B: 5-Second Comprehension Verdict</h3>
+          <div class="q-item">
+            <div class="q-prompt">1. What is this product or screen?<small id="ansWhatB"></small></div>
+            <div>
+              <button type="button" class="btn btn-small" data-5s="B:what:true">Yes</button>
+              <button type="button" class="btn btn-small" data-5s="B:what:false">No</button>
+            </div>
+          </div>
+          <div class="q-item">
+            <div class="q-prompt">2. Who is it for?<small id="ansWhoB"></small></div>
+            <div>
+              <button type="button" class="btn btn-small" data-5s="B:who:true">Yes</button>
+              <button type="button" class="btn btn-small" data-5s="B:who:false">No</button>
+            </div>
+          </div>
+          <div class="q-item">
+            <div class="q-prompt">3. What is the primary action?<small id="ansActionB"></small></div>
+            <div>
+              <button type="button" class="btn btn-small" data-5s="B:action:true">Yes</button>
+              <button type="button" class="btn btn-small" data-5s="B:action:false">No</button>
+            </div>
+          </div>
+          <div class="q-item">
+            <div class="q-prompt"><strong>Overall 5-Second Pass (All 3 Yes)</strong></div>
+            <span id="fiveSecOverallB" class="pill">Pending</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 2: Side-by-Side Comparison & Blind Vote -->
+    <div id="stage2" class="panel hidden">
+      <div class="toolbar" style="margin-bottom:14px;">
+        <div class="toolbar-group">
+          <strong style="font-family:var(--mono); font-size:12px;">View Mode:</strong>
+          <button type="button" class="btn btn-small btn-selected" data-viewmode="desktop">Desktop (1440px)</button>
+          <button type="button" class="btn btn-small" data-viewmode="mobile">Mobile (390px)</button>
+          <button type="button" class="btn btn-small" data-viewmode="slots">Plain Text by Slot</button>
+        </div>
+        <span class="pill" id="voteStatusBadge">Vote: Pending</span>
+      </div>
+
+      <div class="compare-grid">
+        <div class="option-col">
+          <div class="option-head">
+            <span>Option A</span>
+            <span id="wordCountBadgeA" class="pill">0 words</span>
+          </div>
+          <div id="compareFrameWrapA" class="preview-frame-wrap">
+            <iframe id="compareIframeA" class="sandbox-preview" sandbox="allow-same-origin" title="Option A preview"></iframe>
+          </div>
+          <div id="compareSlotsA" class="slot-list hidden"></div>
+        </div>
+        <div class="option-col">
+          <div class="option-head">
+            <span>Option B</span>
+            <span id="wordCountBadgeB" class="pill">0 words</span>
+          </div>
+          <div id="compareFrameWrapB" class="preview-frame-wrap">
+            <iframe id="compareIframeB" class="sandbox-preview" sandbox="allow-same-origin" title="Option B preview"></iframe>
+          </div>
+          <div id="compareSlotsB" class="slot-list hidden"></div>
+        </div>
+      </div>
+
+      <div class="vote-bar">
+        <div style="font-family:var(--mono); font-size:12px; font-weight:700; margin-bottom:8px;">Blind Preference Vote</div>
+        <div class="vote-buttons">
+          <button type="button" class="btn" data-vote="A">Option A Wins (1)</button>
+          <button type="button" class="btn" data-vote="B">Option B Wins (2)</button>
+          <button type="button" class="btn" data-vote="tie">Tie (3)</button>
+        </div>
+        <div style="font-family:var(--mono); font-size:12px; font-weight:700; margin-bottom:8px;">Reason Tags (select all that apply)</div>
+        <div class="tag-list" id="reasonTags">
+          <button type="button" class="tag-chip" data-tag="clearer">Clearer</button>
+          <button type="button" class="tag-chip" data-tag="more_concise">More concise</button>
+          <button type="button" class="tag-chip" data-tag="better_ia">Better IA</button>
+          <button type="button" class="tag-chip" data-tag="better_grounding">Better fact grounding</button>
+          <button type="button" class="tag-chip" data-tag="other_has_slop">Other has AI slop</button>
+          <button type="button" class="tag-chip" data-tag="other_cut_critical_fact">Other cut critical fact</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 3: Red-Pen Residual Cut -->
+    <div id="stage3" class="panel hidden">
+      <div style="margin-bottom:12px;">
+        <strong>Red-Pen Residual Metric</strong>
+        <span style="color:var(--ink-muted); margin-left:8px;">Click or drag across words you would still cut as a senior editor. Target: &lt;= 10% residual cut.</span>
+      </div>
+      <div class="redpen-grid">
+        <div>
+          <div class="option-head">
+            <span>Option A Copy</span>
+            <button type="button" class="btn btn-small" id="btnClearRedPenA">Reset Strikes</button>
+          </div>
+          <div id="redPenBoxA" class="token-box" aria-label="Option A editable word tokens"></div>
+          <div class="redpen-stats">
+            <span id="redPenStatA">0 / 0 words struck (0.0%)</span>
+            <label>Manual % override:
+              <input type="number" id="redPenManualA" min="0" max="100" step="0.5" style="width:68px; font-family:var(--mono);" />
+            </label>
+          </div>
+        </div>
+        <div>
+          <div class="option-head">
+            <span>Option B Copy</span>
+            <button type="button" class="btn btn-small" id="btnClearRedPenB">Reset Strikes</button>
+          </div>
+          <div id="redPenBoxB" class="token-box" aria-label="Option B editable word tokens"></div>
+          <div class="redpen-stats">
+            <span id="redPenStatB">0 / 0 words struck (0.0%)</span>
+            <label>Manual % override:
+              <input type="number" id="redPenManualB" min="0" max="100" step="0.5" style="width:68px; font-family:var(--mono);" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-box">
+        <label for="pairNotes">Reviewer Notes (optional)</label>
+        <textarea id="pairNotes" placeholder="Record specific observations on clarity, factual grounding, IA structure, or false conciseness..."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- Summary & Export Section -->
+  <section id="summarySection" class="panel hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h2 style="margin:0 0 4px;">Blind Review Results &amp; Export</h2>
+        <div id="summarySubtitle" style="color:var(--ink-muted); font-family:var(--mono); font-size:12px;"></div>
+      </div>
+      <div class="toolbar-group">
+        <button type="button" id="btnBackToPairs" class="btn">Back to Review</button>
+        <button type="button" id="btnLoadRevealMap" class="btn">Load Reveal Map JSON (Optional)</button>
+        <input type="file" id="revealFileInput" accept=".json" class="hidden" />
+        <button type="button" id="btnDownloadJson" class="btn btn-primary">Download blind-review-results.json</button>
+      </div>
+    </div>
+    <div id="unblindedStatsContainer" style="margin-top:16px;"></div>
+    <table class="summary-table" id="verdictsSummaryTable">
+      <thead>
+        <tr>
+          <th>Pair</th>
+          <th>Brief ID</th>
+          <th>Surface</th>
+          <th>5s Test (A / B)</th>
+          <th>Preference</th>
+          <th>Red-Pen Cut % (A / B)</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<script type="module">
+  // Deterministic PRNG (mulberry32) for balanced blind A/B assignment
+  function mulberry32(seed) {
+    let t = seed >>> 0;
+    return function() {
+      t += 0x6D2B79F5;
+      let r = Math.imul(t ^ (t >>> 15), 1 | t);
+      r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function tokenizeWords(text) {
+    const cleaned = String(text || "").replace(/\s+/g, " ").trim();
+    if (!cleaned) return [];
+    return cleaned.split(" ");
+  }
+
+  function stripHtmlToText(html) {
+    const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
+    doc.querySelectorAll("script, style").forEach((el) => el.remove());
+    return (doc.body?.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  // Built-in 3-surface sample so the app is immediately testable offline
+  function buildDemoInput() {
+    return {
+      bundle_id: "copygate-demo-3surfaces",
+      pairs: [
+        {
+          brief_id: "demo-landing-01",
+          surface: "website_landing",
+          locale: "en-US",
+          domain: "devtools_infra",
+          brief_summary: "Portline: Container deployment CLI that deploys Dockerfiles to isolated Linux nodes in 19s for $24/month.",
+          five_second_questions: {
+            what_is_it: "Container deployment CLI for isolated Linux nodes",
+            who_is_it_for: "Backend engineering teams",
+            primary_action: "Install CLI"
+          },
+          baseline: {
+            html: "<div style='font-family:sans-serif;padding:40px;background:#0f172a;color:#f8fafc;'><h1>Unlock Seamless Next-Gen Cloud Synergy</h1><p>In today's fast-paced digital landscape, it's not just hosting, it's a revolutionary paradigm shift built for modern teams. Trusted by 25,000+ companies worldwide for 10x faster delivery.</p><div style='display:inline-block;background:#6366f1;padding:12px 20px;border-radius:999px;cursor:pointer;'>Learn More</div></div>",
+            slots: [
+              { slot_id: "hero.h1", slot_type: "hero_h1", content: "Unlock Seamless Next-Gen Cloud Synergy" },
+              { slot_id: "hero.subhead", slot_type: "hero_subhead", content: "In today's fast-paced digital landscape, it's not just hosting, it's a revolutionary paradigm shift built for modern teams. Trusted by 25,000+ companies worldwide for 10x faster delivery." },
+              { slot_id: "hero.cta", slot_type: "hero_cta", content: "Learn More" }
+            ]
+          },
+          copygate: {
+            html: "<main style='font-family:sans-serif;padding:40px;background:#0f172a;color:#f8fafc;'><h1>Deploy Dockerfiles to isolated Linux nodes</h1><p>Push a container in 19 seconds with one CLI command and instant SHA rollbacks. $24/month flat.</p><button type='button' style='background:#14b8a6;color:#042f2e;border:0;padding:12px 20px;font-weight:700;'>Install CLI</button></main>",
+            slots: [
+              { slot_id: "hero.h1", slot_type: "hero_h1", content: "Deploy Dockerfiles to isolated Linux nodes" },
+              { slot_id: "hero.subhead", slot_type: "hero_subhead", content: "Push a container in 19 seconds with one CLI command and instant SHA rollbacks. $24/month flat." },
+              { slot_id: "hero.cta", slot_type: "hero_cta", content: "Install CLI" }
+            ]
+          }
+        },
+        {
+          brief_id: "demo-app-02",
+          surface: "app_ui",
+          locale: "en-US",
+          domain: "b2b_saas",
+          brief_summary: "LedgerGrid: Destructive modal to permanently delete workspace acme-prod (3 API keys, 18 months of logs, 0-day recovery).",
+          five_second_questions: {
+            what_is_it: "Irreversible workspace deletion confirmation dialog",
+            who_is_it_for: "Workspace administrators",
+            primary_action: "Delete workspace or cancel"
+          },
+          baseline: {
+            html: "<div style='font-family:sans-serif;padding:36px;background:#fff;color:#111;max-width:460px;border:1px solid #ddd;'><h2>Are you sure you want to proceed?</h2><p>Please note that this action is designed to streamline workspace cleanup across your robust platform journey. Click Continue if you wish to move forward.</p><div style='display:inline-block;background:#dc2626;color:#fff;padding:10px 16px;cursor:pointer;'>Continue</div></div>",
+            slots: [
+              { slot_id: "modal.title", slot_type: "modal_title", content: "Are you sure you want to proceed?" },
+              { slot_id: "modal.body", slot_type: "modal_body", content: "Please note that this action is designed to streamline workspace cleanup across your robust platform journey. Click Continue if you wish to move forward." },
+              { slot_id: "modal.cta", slot_type: "button_primary", content: "Continue" }
+            ]
+          },
+          copygate: {
+            html: "<div role='dialog' style='font-family:sans-serif;padding:36px;background:#fff;color:#111;max-width:460px;border:1px solid #111;'><h2>Delete acme-prod?</h2><p>Deleting acme-prod permanently erases 3 API keys and 18 months of logs with 0-day recovery.</p><button type='button' style='background:#b42318;color:#fff;border:0;padding:10px 16px;font-weight:700;'>Delete workspace</button> <button type='button' style='background:#fff;color:#111;border:1px solid #111;padding:10px 16px;'>Cancel</button></div>",
+            slots: [
+              { slot_id: "modal.title", slot_type: "modal_title", content: "Delete acme-prod?" },
+              { slot_id: "modal.body", slot_type: "modal_body", content: "Deleting acme-prod permanently erases 3 API keys and 18 months of logs with 0-day recovery." },
+              { slot_id: "modal.cta", slot_type: "button_primary", content: "Delete workspace" }
+            ]
+          }
+        },
+        {
+          brief_id: "demo-visual-03",
+          surface: "visual_piece",
+          locale: "en-US",
+          domain: "devtools_infra",
+          brief_summary: "TraceBench: 1200x630 release card for local OpenTelemetry flamegraphs in Go and Rust (14 MB single binary, zero cloud upload).",
+          five_second_questions: {
+            what_is_it: "Local Go and Rust flamegraph viewer binary",
+            who_is_it_for: "Systems and backend developers",
+            primary_action: "Install CLI"
+          },
+          baseline: {
+            html: "<div style='font-family:sans-serif;padding:36px;background:#111827;color:#f9fafb;max-width:640px;'><div style='font-size:12px;color:#818cf8;'>INTRODUCING NEXT-GEN OBSERVABILITY</div><h1 style='font-size:28px;margin:8px 0;'>Unlock 10x Faster Game-Changing Flamegraph Synergy</h1><p style='font-size:15px;color:#cbd5e1;'>It's not just tracing, it's a transformative paradigm shift trusted by thousands of elite teams to effortlessly elevate Go and Rust profiling like never before.</p><div style='font-size:13px;color:#94a3b8;'>Discover how today!</div></div>",
+            slots: [
+              { slot_id: "visual.headline", slot_type: "headline", content: "Unlock 10x Faster Game-Changing Flamegraph Synergy" },
+              { slot_id: "visual.support", slot_type: "support_line", content: "It's not just tracing, it's a transformative paradigm shift trusted by thousands of elite teams to effortlessly elevate Go and Rust profiling like never before." },
+              { slot_id: "visual.cta", slot_type: "cta_stamp", content: "Discover how today!" }
+            ]
+          },
+          copygate: {
+            html: "<div style='font-family:sans-serif;padding:44px;background:#111827;color:#f9fafb;max-width:640px;'><h1 style='font-size:38px;margin:0 0 14px;'>Local flamegraphs for Go and Rust</h1><div style='font-size:20px;color:#5eead4;margin-bottom:24px;'>14 MB binary. Zero cloud.</div><div style='display:inline-block;font-size:14px;font-weight:700;background:#f9fafb;color:#111827;padding:8px 16px;'>Install CLI</div></div>",
+            slots: [
+              { slot_id: "visual.headline", slot_type: "headline", content: "Local flamegraphs for Go and Rust" },
+              { slot_id: "visual.callout", slot_type: "data_callout", content: "14 MB binary. Zero cloud." },
+              { slot_id: "visual.cta", slot_type: "cta_stamp", content: "Install CLI" }
+            ]
+          }
+        }
+      ]
+    };
+  }
+
+  const state = {
+    bundleId: "",
+    reviewerId: "reviewer-01",
+    seed: 20261222,
+    pairs: [],
+    hiddenRevealMap: null, // Never rendered during review; used only on summary/export
+    currentIndex: 0,
+    currentStage: 1,
+    viewMode: "desktop",
+    verdicts: {}, // keyed by pair_id
+    struckMap: {}, // keyed by `${pair_id}:A` or `${pair_id}:B` -> Set<number>
+    manualPct: {}, // keyed by `${pair_id}:A` or `${pair_id}:B` -> number | null
+    timerRaf: null,
+    timerActiveOption: null,
+    isDraggingRedPen: false,
+    dragStrikeMode: true
+  };
+
+  function ensureVerdict(pair) {
+    if (!state.verdicts[pair.pair_id]) {
+      state.verdicts[pair.pair_id] = {
+        pair_id: pair.pair_id,
+        brief_id: pair.brief_id,
+        five_second_test: {
+          option_A_pass: false,
+          option_B_pass: false,
+          option_A_breakdown: { what: null, who: null, action: null },
+          option_B_breakdown: { what: null, who: null, action: null }
+        },
+        preference: null,
+        reason_tags: [],
+        red_pen: {
+          option_A_total_words: tokenizeWords(pair.option_A.plain_text).length,
+          option_A_struck_words: 0,
+          option_A_residual_pct: 0,
+          option_B_total_words: tokenizeWords(pair.option_B.plain_text).length,
+          option_B_struck_words: 0,
+          option_B_residual_pct: 0
+        },
+        notes: ""
+      };
+    }
+    return state.verdicts[pair.pair_id];
+  }
+
+  function storageKey(bundleId) {
+    return `copygate_blind_review_v1_${bundleId}`;
+  }
+
+  function saveProgress() {
+    if (!state.bundleId) return;
+    const struckSerialized = {};
+    for (const [k, s] of Object.entries(state.struckMap)) {
+      struckSerialized[k] = Array.from(s);
+    }
+    const payload = {
+      reviewerId: state.reviewerId,
+      currentIndex: state.currentIndex,
+      verdicts: state.verdicts,
+      struckMap: struckSerialized,
+      manualPct: state.manualPct
+    };
+    try {
+      localStorage.setItem(storageKey(state.bundleId), JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors in private mode
+    }
+  }
+
+  function loadProgress(bundleId) {
+    try {
+      const raw = localStorage.getItem(storageKey(bundleId));
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed.verdicts) state.verdicts = parsed.verdicts;
+      if (parsed.manualPct) state.manualPct = parsed.manualPct;
+      if (parsed.struckMap) {
+        for (const [k, arr] of Object.entries(parsed.struckMap)) {
+          state.struckMap[k] = new Set(arr);
+        }
+      }
+      if (typeof parsed.currentIndex === "number" && parsed.currentIndex < state.pairs.length) {
+        state.currentIndex = parsed.currentIndex;
+      }
+    } catch {
+      // Ignore corrupt local state
+    }
+  }
+
+  function normalizeOption(opt) {
+    const html = opt?.html || "";
+    const slots = Array.isArray(opt?.slots) ? opt.slots : [];
+    const plain_text =
+      opt?.plain_text ||
+      (slots.length > 0 ? slots.map((s) => s.content).join(" ") : stripHtmlToText(html));
+    return { html, slots, plain_text };
+  }
+
+  function parseLoadedText(text, filename) {
+    const trimmed = text.trim();
+    const seed = Number(document.getElementById("seedInput").value) || 20261222;
+    state.seed = seed;
+    const rng = mulberry32(seed);
+
+    let parsed;
+    if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+      try {
+        parsed = JSON.parse(trimmed);
+      } catch {
+        // Fallback to JSONL
+        parsed = trimmed.split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line));
+      }
+    } else {
+      parsed = trimmed.split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line));
+    }
+
+    // Shape 1: Pre-shuffled BlindReviewBundle (no condition labels)
+    if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.pairs) && parsed.pairs[0]?.option_A) {
+      state.bundleId = parsed.bundle_id || filename || "blind-bundle";
+      state.pairs = parsed.pairs.map((p, idx) => ({
+        pair_id: p.pair_id || `pair-${String(idx + 1).padStart(2, "0")}`,
+        brief_id: p.brief_id || `brief-${idx + 1}`,
+        surface: p.surface || "website_landing",
+        locale: p.locale || "en-US",
+        domain: p.domain || "general",
+        brief_summary: p.brief_summary || p.user_prompt || "Review both options blindly.",
+        five_second_questions: p.five_second_questions || {
+          what_is_it: "Core product/screen purpose",
+          who_is_it_for: "Target user role",
+          primary_action: "Primary user action"
+        },
+        option_A: normalizeOption(p.option_A),
+        option_B: normalizeOption(p.option_B)
+      }));
+      state.hiddenRevealMap = null;
+      return;
+    }
+
+    // Shape 2: Eval run JSON with { pairs: [{ baseline, copygate|protocol }] }
+    let rawPairs = [];
+    if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.pairs)) {
+      state.bundleId = parsed.bundle_id || parsed.run_id || filename || "eval-run";
+      rawPairs = parsed.pairs;
+    } else if (Array.isArray(parsed)) {
+      // Shape 3: JSONL array of EvalCaseResult rows (baseline vs copygate/protocol)
+      state.bundleId = filename || "eval-jsonl-run";
+      const grouped = new Map();
+      for (const row of parsed) {
+        const key = `${row.brief_id || "item"}::${row.model_family || "default"}`;
+        if (!grouped.has(key)) {
+          grouped.set(key, {
+            brief_id: row.brief_id || key,
+            surface: row.surface || "website_landing",
+            locale: row.locale || "en-US",
+            domain: row.domain || "general",
+            model_family: row.model_family || "default",
+            brief_summary: row.brief_summary || row.user_prompt || `Brief ${row.brief_id || key}`,
+            five_second_questions: row.five_second_questions || {
+              what_is_it: "Core product/screen purpose",
+              who_is_it_for: "Target user role",
+              primary_action: "Primary user action"
+            }
+          });
+        }
+        const entry = grouped.get(key);
+        const cond = row.condition === "baseline" ? "baseline" : "copygate";
+        entry[cond] = {
+          html: row.html || row.rendered_html || `<pre style="padding:24px;white-space:pre-wrap;">${row.plain_text || ""}</pre>`,
+          slots: row.slots || [],
+          plain_text: row.plain_text || ""
+        };
+      }
+      rawPairs = Array.from(grouped.values()).filter((g) => g.baseline && g.copygate);
+    }
+
+    if (rawPairs.length === 0) {
+      throw new Error("No valid A/B pairs found in the loaded file.");
+    }
+
+    // Balanced shuffle: half copygate-left, half baseline-left
+    const flags = rawPairs.map((_, idx) => idx % 2 === 0);
+    for (let i = flags.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [flags[i], flags[j]] = [flags[j], flags[i]];
+    }
+
+    const revealMapping = {};
+    state.pairs = rawPairs.map((p, idx) => {
+      const pairId = p.pair_id || `pair-${String(idx + 1).padStart(2, "0")}`;
+      const baseOpt = normalizeOption(p.baseline || p.before);
+      const cgOpt = normalizeOption(p.copygate || p.protocol || p.after);
+      const cgIsA = flags[idx];
+      revealMapping[pairId] = {
+        A: cgIsA ? "copygate" : "baseline",
+        B: cgIsA ? "baseline" : "copygate",
+        model_family: p.model_family || "local_fixture",
+        surface: p.surface || "website_landing",
+        locale: p.locale || "en-US"
+      };
+      return {
+        pair_id: pairId,
+        brief_id: p.brief_id || pairId,
+        surface: p.surface || "website_landing",
+        locale: p.locale || "en-US",
+        domain: p.domain || "general",
+        brief_summary: p.brief_summary || "Evaluate both options blindly.",
+        five_second_questions: p.five_second_questions || {
+          what_is_it: "Core purpose",
+          who_is_it_for: "Target audience",
+          primary_action: "Primary action"
+        },
+        option_A: cgIsA ? cgOpt : baseOpt,
+        option_B: cgIsA ? baseOpt : cgOpt
+      };
+    });
+
+    state.hiddenRevealMap = {
+      schema_version: "1.0",
+      bundle_id: state.bundleId,
+      seed,
+      mapping: revealMapping
+    };
+  }
+
+  function startSession() {
+    state.reviewerId = document.getElementById("reviewerIdInput").value.trim() || "reviewer-01";
+    state.currentIndex = 0;
+    state.verdicts = {};
+    state.struckMap = {};
+    state.manualPct = {};
+    loadProgress(state.bundleId);
+
+    document.getElementById("loaderSection").classList.add("hidden");
+    document.getElementById("summarySection").classList.add("hidden");
+    document.getElementById("workspaceSection").classList.remove("hidden");
+    document.getElementById("btnExportHeader").classList.remove("hidden");
+    renderCurrentPair();
+  }
+
+  function stopFiveSecondTimer() {
+    if (state.timerRaf) {
+      cancelAnimationFrame(state.timerRaf);
+      state.timerRaf = null;
+    }
+    state.timerActiveOption = null;
+    document.getElementById("fiveSecViewport").classList.add("hidden");
+    document.getElementById("fiveSecCurtain").classList.remove("hidden");
+    document.getElementById("fiveSecIframe").srcdoc = "";
+    document.getElementById("btnStop5s").disabled = true;
+    document.getElementById("timerBarFill").style.width = "0%";
+    document.getElementById("timerStatusText").textContent = "Hidden (ready)";
+  }
+
+  function startFiveSecondTimer(optionKey) {
+    stopFiveSecondTimer();
+    const pair = state.pairs[state.currentIndex];
+    const opt = optionKey === "A" ? pair.option_A : pair.option_B;
+    state.timerActiveOption = optionKey;
+
+    const iframe = document.getElementById("fiveSecIframe");
+    iframe.srcdoc = opt.html || `<pre style="padding:24px;font-family:sans-serif;white-space:pre-wrap;">${opt.plain_text}</pre>`;
+    document.getElementById("fiveSecCurtain").classList.add("hidden");
+    document.getElementById("fiveSecViewport").classList.remove("hidden");
+    document.getElementById("btnStop5s").disabled = false;
+
+    const durationMs = 5000;
+    const start = performance.now();
+    const tick = (now) => {
+      const elapsed = now - start;
+      const pct = Math.min(100, (elapsed / durationMs) * 100);
+      const remaining = Math.max(0, (durationMs - elapsed) / 1000);
+      document.getElementById("timerBarFill").style.width = `${pct.toFixed(1)}%`;
+      document.getElementById("timerStatusText").textContent = `Showing Option ${optionKey}: ${remaining.toFixed(1)}s left`;
+      if (elapsed >= durationMs) {
+        stopFiveSecondTimer();
+        document.getElementById("timerStatusText").textContent = `Option ${optionKey} 5.0s elapsed. Record your verdict below.`;
+        return;
+      }
+      state.timerRaf = requestAnimationFrame(tick);
+    };
+    state.timerRaf = requestAnimationFrame(tick);
+  }
+
+  function setStage(stageNum) {
+    stopFiveSecondTimer();
+    state.currentStage = stageNum;
+    document.querySelectorAll(".stage-tab").forEach((btn) => {
+      const active = Number(btn.dataset.stage) === stageNum;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    document.getElementById("stage1").classList.toggle("hidden", stageNum !== 1);
+    document.getElementById("stage2").classList.toggle("hidden", stageNum !== 2);
+    document.getElementById("stage3").classList.toggle("hidden", stageNum !== 3);
+  }
+
+  function renderSlots(containerEl, opt) {
+    containerEl.innerHTML = "";
+    const slots = opt.slots && opt.slots.length > 0
+      ? opt.slots
+      : [{ slot_id: "plain_text", slot_type: "body", content: opt.plain_text }];
+    for (const s of slots) {
+      const div = document.createElement("div");
+      div.className = "slot-row";
+      const meta = document.createElement("div");
+      meta.className = "slot-meta";
+      meta.textContent = `${s.slot_id || "slot"} [${s.slot_type || "text"}]`;
+      const body = document.createElement("div");
+      body.textContent = s.content || "";
+      div.appendChild(meta);
+      div.appendChild(body);
+      containerEl.appendChild(div);
+    }
+  }
+
+  function applyViewMode() {
+    document.querySelectorAll("[data-viewmode]").forEach((btn) => {
+      btn.classList.toggle("btn-selected", btn.dataset.viewmode === state.viewMode);
+    });
+    const isSlots = state.viewMode === "slots";
+    const isMobile = state.viewMode === "mobile";
+    ["A", "B"].forEach((k) => {
+      const wrap = document.getElementById(`compareFrameWrap${k}`);
+      const slotEl = document.getElementById(`compareSlots${k}`);
+      wrap.classList.toggle("hidden", isSlots);
+      slotEl.classList.toggle("hidden", !isSlots);
+      wrap.classList.toggle("mobile-mode", isMobile);
+    });
+  }
+
+  function updateRedPenStats(pair, optKey) {
+    const verdict = ensureVerdict(pair);
+    const words = tokenizeWords(optKey === "A" ? pair.option_A.plain_text : pair.option_B.plain_text);
+    const key = `${pair.pair_id}:${optKey}`;
+    const struckSet = state.struckMap[key] || new Set();
+    const manual = state.manualPct[key];
+    const total = words.length;
+    const struck = struckSet.size;
+    const pct =
+      typeof manual === "number" && !Number.isNaN(manual)
+        ? Number(manual.toFixed(1))
+        : total > 0
+        ? Number(((struck / total) * 100).toFixed(1))
+        : 0;
+
+    if (optKey === "A") {
+      verdict.red_pen.option_A_total_words = total;
+      verdict.red_pen.option_A_struck_words = struck;
+      verdict.red_pen.option_A_residual_pct = pct;
+    } else {
+      verdict.red_pen.option_B_total_words = total;
+      verdict.red_pen.option_B_struck_words = struck;
+      verdict.red_pen.option_B_residual_pct = pct;
+    }
+
+    document.getElementById(`redPenStat${optKey}`).textContent = `${struck} / ${total} words struck (${pct.toFixed(1)}%)`;
+    saveProgress();
+  }
+
+  function renderRedPenBox(pair, optKey) {
+    const box = document.getElementById(`redPenBox${optKey}`);
+    box.innerHTML = "";
+    const words = tokenizeWords(optKey === "A" ? pair.option_A.plain_text : pair.option_B.plain_text);
+    const key = `${pair.pair_id}:${optKey}`;
+    if (!state.struckMap[key]) state.struckMap[key] = new Set();
+    const struckSet = state.struckMap[key];
+
+    words.forEach((word, idx) => {
+      const span = document.createElement("span");
+      span.className = "word-token" + (struckSet.has(idx) ? " struck" : "");
+      span.textContent = word;
+      span.dataset.idx = String(idx);
+
+      const toggle = (forceMode) => {
+        const shouldStrike = forceMode !== undefined ? forceMode : !struckSet.has(idx);
+        if (shouldStrike) struckSet.add(idx);
+        else struckSet.delete(idx);
+        span.classList.toggle("struck", shouldStrike);
+        state.manualPct[key] = null;
+        document.getElementById(`redPenManual${optKey}`).value = "";
+        updateRedPenStats(pair, optKey);
+      };
+
+      span.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        state.isDraggingRedPen = true;
+        state.dragStrikeMode = !struckSet.has(idx);
+        toggle(state.dragStrikeMode);
+      });
+      span.addEventListener("mouseenter", () => {
+        if (state.isDraggingRedPen) toggle(state.dragStrikeMode);
+      });
+      box.appendChild(span);
+    });
+
+    const manualInput = document.getElementById(`redPenManual${optKey}`);
+    manualInput.value = state.manualPct[key] != null ? String(state.manualPct[key]) : "";
+    updateRedPenStats(pair, optKey);
+  }
+
+  function updateHeaderProgress() {
+    const completed = state.pairs.filter((p) => {
+      const v = state.verdicts[p.pair_id];
+      return v && v.preference !== null;
+    }).length;
+    document.getElementById("hdrProgress").textContent = `${completed} / ${state.pairs.length} pairs voted`;
+  }
+
+  function refreshFiveSecondUI(pair) {
+    const v = ensureVerdict(pair).five_second_test;
+    ["A", "B"].forEach((k) => {
+      const bd = k === "A" ? v.option_A_breakdown : v.option_B_breakdown;
+      const allYes = bd.what === true && bd.who === true && bd.action === true;
+      const anyNo = bd.what === false || bd.who === false || bd.action === false;
+      if (k === "A") v.option_A_pass = allYes;
+      else v.option_B_pass = allYes;
+
+      const badge = document.getElementById(`fiveSecOverall${k}`);
+      if (allYes) {
+        badge.textContent = "PASS (Yes)";
+        badge.className = "pill status-pass";
+      } else if (anyNo) {
+        badge.textContent = "FAIL (No)";
+        badge.className = "pill status-fail";
+      } else {
+        badge.textContent = "Pending";
+        badge.className = "pill";
+      }
+
+      document.querySelectorAll(`[data-5s^="${k}:"]`).forEach((btn) => {
+        const [, field, valStr] = btn.dataset["5s"].split(":");
+        const expected = valStr === "true";
+        btn.classList.toggle("btn-selected", bd[field] === expected);
+      });
+    });
+  }
+
+  function refreshVoteUI(pair) {
+    const v = ensureVerdict(pair);
+    document.querySelectorAll("[data-vote]").forEach((btn) => {
+      btn.classList.toggle("btn-selected", btn.dataset.vote === v.preference);
+    });
+    document.getElementById("voteStatusBadge").textContent =
+      v.preference ? `Vote: ${v.preference.toUpperCase()}` : "Vote: Pending";
+
+    document.querySelectorAll("[data-tag]").forEach((chip) => {
+      chip.classList.toggle("active", v.reason_tags.includes(chip.dataset.tag));
+    });
+    updateHeaderProgress();
+  }
+
+  function renderCurrentPair() {
+    stopFiveSecondTimer();
+    const pair = state.pairs[state.currentIndex];
+    const verdict = ensureVerdict(pair);
+
+    document.getElementById("pairCounter").textContent = `Pair ${state.currentIndex + 1} / ${state.pairs.length}`;
+    document.getElementById("metaSurface").textContent = pair.surface;
+    document.getElementById("metaLocale").textContent = pair.locale;
+    document.getElementById("metaBriefId").textContent = pair.brief_id;
+    document.getElementById("briefSummaryText").textContent = pair.brief_summary;
+
+    document.getElementById("btnPrevPair").disabled = state.currentIndex === 0;
+    document.getElementById("btnNextPair").disabled = state.currentIndex === state.pairs.length - 1;
+
+    ["A", "B"].forEach((k) => {
+      document.getElementById(`ansWhat${k}`).textContent = `Key: ${pair.five_second_questions.what_is_it}`;
+      document.getElementById(`ansWho${k}`).textContent = `Key: ${pair.five_second_questions.who_is_it_for}`;
+      document.getElementById(`ansAction${k}`).textContent = `Key: ${pair.five_second_questions.primary_action}`;
+    });
+
+    document.getElementById("compareIframeA").srcdoc =
+      pair.option_A.html || `<pre style="padding:24px;white-space:pre-wrap;">${pair.option_A.plain_text}</pre>`;
+    document.getElementById("compareIframeB").srcdoc =
+      pair.option_B.html || `<pre style="padding:24px;white-space:pre-wrap;">${pair.option_B.plain_text}</pre>`;
+    document.getElementById("wordCountBadgeA").textContent = `${tokenizeWords(pair.option_A.plain_text).length} words`;
+    document.getElementById("wordCountBadgeB").textContent = `${tokenizeWords(pair.option_B.plain_text).length} words`;
+
+    renderSlots(document.getElementById("compareSlotsA"), pair.option_A);
+    renderSlots(document.getElementById("compareSlotsB"), pair.option_B);
+    applyViewMode();
+
+    renderRedPenBox(pair, "A");
+    renderRedPenBox(pair, "B");
+    document.getElementById("pairNotes").value = verdict.notes || "";
+
+    refreshFiveSecondUI(pair);
+    refreshVoteUI(pair);
+    setStage(1);
+    saveProgress();
+  }
+
+  function computeUnblindedSummary() {
+    if (!state.hiddenRevealMap || !state.hiddenRevealMap.mapping) return null;
+    const mapping = state.hiddenRevealMap.mapping;
+    let total = 0;
+    let cgWins = 0;
+    let baseWins = 0;
+    let ties = 0;
+    let cg5sPass = 0;
+    let base5sPass = 0;
+    let cgCutSum = 0;
+    let baseCutSum = 0;
+
+    for (const pair of state.pairs) {
+      const m = mapping[pair.pair_id];
+      const v = state.verdicts[pair.pair_id];
+      if (!m || !v || !v.preference) continue;
+      total += 1;
+      const cgSide = m.A === "copygate" ? "A" : "B";
+      if (v.preference === "tie") ties += 1;
+      else if (v.preference === cgSide) cgWins += 1;
+      else baseWins += 1;
+
+      const cg5s = cgSide === "A" ? v.five_second_test.option_A_pass : v.five_second_test.option_B_pass;
+      const base5s = cgSide === "A" ? v.five_second_test.option_B_pass : v.five_second_test.option_A_pass;
+      if (cg5s) cg5sPass += 1;
+      if (base5s) base5sPass += 1;
+
+      const cgCut = cgSide === "A" ? v.red_pen.option_A_residual_pct : v.red_pen.option_B_residual_pct;
+      const baseCut = cgSide === "A" ? v.red_pen.option_B_residual_pct : v.red_pen.option_A_residual_pct;
+      cgCutSum += cgCut;
+      baseCutSum += baseCut;
+    }
+
+    if (total === 0) return null;
+    const nonTies = cgWins + baseWins;
+    return {
+      total_pairs: total,
+      copygate_wins: cgWins,
+      baseline_wins: baseWins,
+      ties,
+      copygate_win_rate_pct: nonTies > 0 ? Number(((cgWins / nonTies) * 100).toFixed(1)) : 0,
+      copygate_five_second_pass_pct: Number(((cg5sPass / total) * 100).toFixed(1)),
+      baseline_five_second_pass_pct: Number(((base5sPass / total) * 100).toFixed(1)),
+      copygate_mean_residual_cut_pct: Number((cgCutSum / total).toFixed(1)),
+      baseline_mean_residual_cut_pct: Number((baseCutSum / total).toFixed(1))
+    };
+  }
+
+  function buildExportPayload() {
+    const verdicts = state.pairs.map((pair) => {
+      const v = ensureVerdict(pair);
+      return {
+        pair_id: v.pair_id,
+        brief_id: v.brief_id,
+        five_second_test: {
+          option_A_pass: Boolean(v.five_second_test.option_A_pass),
+          option_B_pass: Boolean(v.five_second_test.option_B_pass),
+          option_A_breakdown: {
+            what: Boolean(v.five_second_test.option_A_breakdown.what),
+            who: Boolean(v.five_second_test.option_A_breakdown.who),
+            action: Boolean(v.five_second_test.option_A_breakdown.action)
+          },
+          option_B_breakdown: {
+            what: Boolean(v.five_second_test.option_B_breakdown.what),
+            who: Boolean(v.five_second_test.option_B_breakdown.who),
+            action: Boolean(v.five_second_test.option_B_breakdown.action)
+          }
+        },
+        preference: v.preference || "tie",
+        reason_tags: v.reason_tags,
+        red_pen: v.red_pen,
+        notes: v.notes
+      };
+    });
+    const out = {
+      schema_version: "1.0",
+      bundle_id: state.bundleId,
+      reviewer_id: state.reviewerId,
+      completed_at_iso: new Date().toISOString(),
+      verdicts
+    };
+    const summary = computeUnblindedSummary();
+    if (summary) out.unblinded_summary = summary;
+    return out;
+  }
+
+  function renderSummaryView() {
+    stopFiveSecondTimer();
+    document.getElementById("workspaceSection").classList.add("hidden");
+    document.getElementById("summarySection").classList.remove("hidden");
+    document.getElementById("summarySubtitle").textContent =
+      `Bundle: ${state.bundleId} | Reviewer: ${state.reviewerId} | Seed: ${state.seed}`;
+
+    const unblinded = computeUnblindedSummary();
+    const statsEl = document.getElementById("unblindedStatsContainer");
+    if (unblinded) {
+      statsEl.innerHTML = `
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Scored Pairs</th>
+              <th>CopyGate Win Rate (Excl. Ties)</th>
+              <th>Wins / Losses / Ties</th>
+              <th>5-Second Comprehension (CopyGate vs Baseline)</th>
+              <th>Mean Red-Pen Cut % (CopyGate vs Baseline)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>${unblinded.total_pairs}</td>
+              <td><strong>${unblinded.copygate_win_rate_pct}%</strong> (target &gt;= 80%)</td>
+              <td>${unblinded.copygate_wins} / ${unblinded.baseline_wins} / ${unblinded.ties}</td>
+              <td><strong>${unblinded.copygate_five_second_pass_pct}%</strong> vs ${unblinded.baseline_five_second_pass_pct}% (target &gt;= 90%)</td>
+              <td><strong>${unblinded.copygate_mean_residual_cut_pct}%</strong> vs ${unblinded.baseline_mean_residual_cut_pct}% (target &lt;= 10%)</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    } else {
+      statsEl.innerHTML =
+        `<div class="pill">Strict blind bundle loaded (no condition labels present). Export verdicts or load a reveal map JSON to view unblinded stats.</div>`;
+    }
+
+    const tbody = document.querySelector("#verdictsSummaryTable tbody");
+    tbody.innerHTML = "";
+    for (const pair of state.pairs) {
+      const v = ensureVerdict(pair);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${pair.pair_id}</td>
+        <td>${pair.brief_id}</td>
+        <td>${pair.surface} (${pair.locale})</td>
+        <td>${v.five_second_test.option_A_pass ? "Yes" : "No"} / ${v.five_second_test.option_B_pass ? "Yes" : "No"}</td>
+        <td><strong>${v.preference ? v.preference.toUpperCase() : "Unvoted"}</strong></td>
+        <td>${v.red_pen.option_A_residual_pct}% / ${v.red_pen.option_B_residual_pct}%</td>
+        <td>${(v.notes || "").replace(/</g, "&lt;")}</td>
+      `;
+      tbody.appendChild(tr);
+    }
+  }
+
+  // Event wiring
+  document.addEventListener("mouseup", () => { state.isDraggingRedPen = false; });
+
+  const fileInput = document.getElementById("fileInput");
+  document.getElementById("btnPickFile").addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      parseLoadedText(text, file.name);
+      startSession();
+    } catch (err) {
+      alert(`Failed to load file: ${err.message}`);
+    }
+  });
+
+  const dropzone = document.getElementById("dropzone");
+  dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+  dropzone.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    const file = e.dataTransfer?.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      parseLoadedText(text, file.name);
+      startSession();
+    } catch (err) {
+      alert(`Failed to load dropped file: ${err.message}`);
+    }
+  });
+
+  document.getElementById("btnLoadDemo").addEventListener("click", () => {
+    parseLoadedText(JSON.stringify(buildDemoInput()), "copygate-demo-3surfaces");
+    startSession();
+  });
+
+  document.querySelectorAll(".stage-tab").forEach((btn) => {
+    btn.addEventListener("click", () => setStage(Number(btn.dataset.stage)));
+  });
+
+  document.getElementById("btnStart5sA").addEventListener("click", () => startFiveSecondTimer("A"));
+  document.getElementById("btnStart5sB").addEventListener("click", () => startFiveSecondTimer("B"));
+  document.getElementById("btnStop5s").addEventListener("click", stopFiveSecondTimer);
+
+  document.querySelectorAll("[data-5s]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const pair = state.pairs[state.currentIndex];
+      const [optKey, field, valStr] = btn.dataset["5s"].split(":");
+      const v = ensureVerdict(pair).five_second_test;
+      const bd = optKey === "A" ? v.option_A_breakdown : v.option_B_breakdown;
+      bd[field] = valStr === "true";
+      refreshFiveSecondUI(pair);
+      saveProgress();
+    });
+  });
+
+  document.querySelectorAll("[data-viewmode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.viewMode = btn.dataset.viewmode;
+      applyViewMode();
+    });
+  });
+
+  document.querySelectorAll("[data-vote]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const pair = state.pairs[state.currentIndex];
+      ensureVerdict(pair).preference = btn.dataset.vote;
+      refreshVoteUI(pair);
+      saveProgress();
+    });
+  });
+
+  document.querySelectorAll("[data-tag]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const pair = state.pairs[state.currentIndex];
+      const v = ensureVerdict(pair);
+      const tag = chip.dataset.tag;
+      const idx = v.reason_tags.indexOf(tag);
+      if (idx >= 0) v.reason_tags.splice(idx, 1);
+      else v.reason_tags.push(tag);
+      refreshVoteUI(pair);
+      saveProgress();
+    });
+  });
+
+  ["A", "B"].forEach((k) => {
+    document.getElementById(`btnClearRedPen${k}`).addEventListener("click", () => {
+      const pair = state.pairs[state.currentIndex];
+      state.struckMap[`${pair.pair_id}:${k}`] = new Set();
+      state.manualPct[`${pair.pair_id}:${k}`] = null;
+      renderRedPenBox(pair, k);
+    });
+    document.getElementById(`redPenManual${k}`).addEventListener("input", (e) => {
+      const pair = state.pairs[state.currentIndex];
+      const val = e.target.value === "" ? null : Math.max(0, Math.min(100, Number(e.target.value)));
+      state.manualPct[`${pair.pair_id}:${k}`] = val;
+      updateRedPenStats(pair, k);
+    });
+  });
+
+  document.getElementById("pairNotes").addEventListener("input", (e) => {
+    const pair = state.pairs[state.currentIndex];
+    ensureVerdict(pair).notes = e.target.value;
+    saveProgress();
+  });
+
+  document.getElementById("btnPrevPair").addEventListener("click", () => {
+    if (state.currentIndex > 0) {
+      state.currentIndex -= 1;
+      renderCurrentPair();
+    }
+  });
+  document.getElementById("btnNextPair").addEventListener("click", () => {
+    if (state.currentIndex < state.pairs.length - 1) {
+      state.currentIndex += 1;
+      renderCurrentPair();
+    }
+  });
+
+  document.getElementById("btnFinishReview").addEventListener("click", renderSummaryView);
+  document.getElementById("btnExportHeader").addEventListener("click", renderSummaryView);
+  document.getElementById("btnBackToPairs").addEventListener("click", () => {
+    document.getElementById("summarySection").classList.add("hidden");
+    document.getElementById("workspaceSection").classList.remove("hidden");
+  });
+
+  const revealInput = document.getElementById("revealFileInput");
+  document.getElementById("btnLoadRevealMap").addEventListener("click", () => revealInput.click());
+  revealInput.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      state.hiddenRevealMap = JSON.parse(await file.text());
+      renderSummaryView();
+    } catch (err) {
+      alert(`Invalid reveal map JSON: ${err.message}`);
+    }
+  });
+
+  document.getElementById("btnDownloadJson").addEventListener("click", () => {
+    const payload = buildExportPayload();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "blind-review-results.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  // Keyboard shortcuts for ergonomic solo review (PRD-05 RNF-06)
+  document.addEventListener("keydown", (e) => {
+    if (document.getElementById("workspaceSection").classList.contains("hidden")) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    const pair = state.pairs[state.currentIndex];
+    if (!pair) return;
+
+    if (e.key === "1") {
+      ensureVerdict(pair).preference = "A";
+      refreshVoteUI(pair);
+      saveProgress();
+    } else if (e.key === "2") {
+      ensureVerdict(pair).preference = "B";
+      refreshVoteUI(pair);
+      saveProgress();
+    } else if (e.key === "3") {
+      ensureVerdict(pair).preference = "tie";
+      refreshVoteUI(pair);
+      saveProgress();
+    } else if (e.key === " ") {
+      e.preventDefault();
+      if (state.currentStage === 1) {
+        startFiveSecondTimer(state.timerActiveOption === "A" ? "B" : "A");
+      }
+    } else if (e.key === "Enter" && state.currentIndex < state.pairs.length - 1) {
+      state.currentIndex += 1;
+      renderCurrentPair();
+    }
+  });
+</script>
+</body>
+</html>

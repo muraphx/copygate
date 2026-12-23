@@ -1,6 +1,12 @@
 ﻿node_modules/
 dist/
+dist-evals/
+.build-tools/
+.cache/
 *.log
 .DS_Store
 .env
 .env.*
+artifacts/
+vale-export/
+evals/runs/

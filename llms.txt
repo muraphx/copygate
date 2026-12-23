@@ -1,0 +1,24 @@
+# copygate
+
+> The open-source Content-First and Anti-Slop Gate for AI-generated UIs (`app_ui`), websites (`website_landing`), and visual assets (`visual_piece`). Zero LLM calls, zero API keys, zero telemetry. Deterministic Fast Gate (<200ms) + Playwright Accessibility Tree audit.
+
+## Interfaces
+- CLI: `npx copygate <blueprint|contract|examples|lint|audit|a11y-agent|serve>`
+- MCP stdio: `npx copygate serve --mcp --transport stdio` (or `copygate-mcp`)
+- MCP Streamable HTTP (stateless): `POST /mcp`
+
+## 6 Atomic Tools (Hard Cap <= 2,500 tokens per response)
+- `get_ia_blueprint`: Returns IA constraints, Priority Guide template, and `excluded_sections` for a surface and domain.
+- `get_slot_contract`: Returns min/max word and char budgets (with `en-US`/`pt-BR` multipliers) and A11y rules per slot.
+- `retrieve_examples`: Hybrid SQLite FTS5 + sqlite-vec RRF retrieval over 645 verified UI, guideline, and contrastive records.
+- `lint_content_spec`: Deterministic <200ms Fast Gate (Zod schemas, EN/PT-BR slop rules, budgets, redundancy, fact grounding, `[NEED]` gaps).
+- `audit_rendered_ui`: Headless Chromium Playwright audit at 1440x900 and 390x844 (headings, nav, AXTree, text ratio, overflow, WCAG AA, slot drift).
+- `check_agent_operability`: Accessibility Tree and WebMCP operability audit for browser agents and assistive technology.
+
+## Canonical Contracts and Docs
+- Protocol Skill: `/skill/SKILL.md`
+- Repo Agent Guide: `/AGENTS.md`
+- FactLedger Schema: `/schemas/fact-ledger.schema.json`
+- IASpec Schema: `/schemas/ia-spec.schema.json`
+- ContentSpec Schema: `/schemas/content-spec.schema.json`
+- VerificationReport Schema: `/schemas/verification-report.schema.json`

@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0.0",
+  "ia_id": "ia_portline_after_v1",
+  "ledger_id": "ledger_portline_v1",
+  "surface": "website_landing",
+  "locale": "en-US",
+  "primary_goal": "Convert backend engineers to install the Portline CLI",
+  "ooux_objects": [],
+  "nav_tree": [
+    { "id": "nav.docs", "label_intent": "Docs", "target_goal": "Read CLI documentation", "children": [] },
+    { "id": "nav.pricing", "label_intent": "Pricing", "target_goal": "Check flat node pricing", "children": [] },
+    { "id": "nav.regions", "label_intent": "Regions", "target_goal": "View available regions", "children": [] },
+    { "id": "nav.security", "label_intent": "Security", "target_goal": "Inspect VM isolation", "children": [] },
+    { "id": "nav.status", "label_intent": "Status", "target_goal": "Check node status", "children": [] }
+  ],
+  "priority_guide": [
+    {
+      "block_id": "nav",
+      "rank": 1,
+      "user_question_answered": "Where are docs, pricing, regions, security, and status?",
+      "discipline": "ia",
+      "medium": "interactive",
+      "medium_rationale": "Five single-word top-level navigation destinations.",
+      "required_fact_refs": [],
+      "planned_slots": ["nav.docs", "nav.pricing", "nav.regions", "nav.security", "nav.status"]
+    },
+    {
+      "block_id": "hero",
+      "rank": 2,
+      "user_question_answered": "What does Portline deploy and how do I run it?",
+      "discipline": "conversion_copy",
+      "medium": "text",
+      "medium_rationale": "Concrete thesis, mechanism subhead, and verb-object CLI actions.",
+      "required_fact_refs": ["F1", "F2", "F5", "F6"],
+      "planned_slots": ["hero.h1", "hero.subhead", "hero.cta", "hero.cta_secondary"]
+    },
+    {
+      "block_id": "proof",
+      "rank": 3,
+      "user_question_answered": "What are the verified deploy speed, hardware specs, and transfer limits?",
+      "discipline": "conversion_copy",
+      "medium": "metric",
+      "medium_rationale": "Measured benchmarks replace generic marketing paragraphs.",
+      "required_fact_refs": ["F2", "F3", "F4"],
+      "planned_slots": ["proof.deploy_speed", "proof.flat_price", "proof.egress"]
+    },
+    {
+      "block_id": "specs",
+      "rank": 4,
+      "user_question_answered": "How do isolation, rollbacks, and billing work in detail?",
+      "discipline": "conversion_copy",
+      "medium": "text",
+      "medium_rationale": "Three verifiable technical capabilities mapped 1:1 to FactLedger.",
+      "required_fact_refs": ["F1", "F3", "F4", "F5", "F6"],
+      "planned_slots": [
+        "specs.h2",
+        "card.regions.title",
+        "card.regions.body",
+        "card.rollback.title",
+        "card.rollback.body",
+        "card.billing.title",
+        "card.billing.body"
+      ]
+    }
+  ],
+  "excluded_sections": [
+    {
+      "section_name": "announcement_badge_pill",
+      "reason": "redundant_with_higher_rank",
+      "detail": "Removed decorative pill badge competing with H1."
+    },
+    {
+      "section_name": "unverified_customer_logos",
+      "reason": "no_fact_evidence",
+      "detail": "No verified customer counts or logos exist in FactLedger."
+    },
+    {
+      "section_name": "generic_uptime_guarantee",
+      "reason": "no_fact_evidence",
+      "detail": "No 99.999% SLA exists in FactLedger."
+    }
+  ],
+  "max_typographic_levels": 3
+}

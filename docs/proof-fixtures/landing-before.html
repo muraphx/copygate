@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Portline - Next-Gen Cloud Deployment Platform</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0b1020;
+    color: #e2e8f0;
+    line-height: 1.6;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 40px;
+    border-bottom: 1px solid #1e293b;
+    background: #0f172a;
+  }
+  .logo {
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    color: #f8fafc;
+  }
+  nav {
+    display: flex;
+    gap: 18px;
+    flex-wrap: nowrap;
+  }
+  nav a {
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .hero {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 52px 32px 36px;
+    text-align: center;
+  }
+  .pill-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: #1e1b4b;
+    border: 1px solid #4338ca;
+    color: #c7d2fe;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 42px;
+    line-height: 1.15;
+    margin: 0 auto 18px;
+    max-width: 900px;
+    color: #ffffff;
+    font-weight: 800;
+  }
+  .hero-sub {
+    font-size: 17px;
+    color: #94a3b8;
+    max-width: 780px;
+    margin: 0 auto 28px;
+  }
+  .cta-row {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+  .fake-btn-primary {
+    background: #4f46e5;
+    color: #ffffff;
+    padding: 13px 26px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .fake-btn-secondary {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 13px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    border: 1px solid #334155;
+    cursor: pointer;
+  }
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 1040px;
+    margin: 0 auto 44px;
+    padding: 0 32px;
+  }
+  .stat-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+  }
+  .stat-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: #a5b4fc;
+  }
+  .stat-label {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 4px;
+  }
+  .section {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px 32px 56px;
+  }
+  .section h3 {
+    font-size: 26px;
+    text-align: center;
+    margin: 0 0 12px;
+    color: #f8fafc;
+  }
+  .section-intro {
+    text-align: center;
+    color: #94a3b8;
+    max-width: 760px;
+    margin: 0 auto 28px;
+    font-size: 15px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .card h4 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    color: #f8fafc;
+  }
+  .card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: #94a3b8;
+  }
+  .card-link {
+    color: #818cf8;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .icon-btn {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .wide-strip {
+    width: 440px;
+    margin: 24px auto 0;
+    font-size: 13px;
+    color: #64748b;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Portline</div>
+  <nav>
+    <a href="#platform">Platform Hub</a>
+    <a href="#solutions">Solutions</a>
+    <a href="#enterprise">Enterprise</a>
+    <a href="#developers">Developers</a>
+    <a href="#ecosystem">Ecosystem</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#customers">Customers</a>
+    <a href="#resources">Resources</a>
+    <a href="#company">Company</a>
+  </nav>
+  <button class="icon-btn" type="button">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11L14 14" stroke="currentColor" stroke-width="1.5"/></svg>
+  </button>
+</header>
+
+<div class="hero">
+  <div class="pill-badge">Introducing Next-Gen Cloud Synergy 2.0</div>
+  <h1 data-slot-id="hero.h1">Unlock Seamless Next-Gen Cloud Deployments and Empower Modern Engineering Teams Like Never Before</h1>
+  <p class="hero-sub" data-slot-id="hero.subhead">
+    In today's fast-paced digital landscape, it's not just container hosting, it's a revolutionary paradigm shift.
+    Our robust, cutting-edge platform is designed to effortlessly streamline deployments and supercharge your entire cloud workflow from day one.
+  </p>
+  <div class="cta-row">
+    <div class="fake-btn-primary" onclick="void(0)" data-slot-id="hero.cta">Learn More</div>
+    <div class="fake-btn-secondary" onclick="void(0)" data-slot-id="hero.cta_secondary">Click Here</div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-card">
+    <div class="stat-val" data-slot-id="proof.deploy_speed">10x Faster Delivery</div>
+    <div class="stat-label">Trusted by 25,000+ elite global teams</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val" data-slot-id="proof.flat_price">99.999% Guaranteed Uptime</div>
+    <div class="stat-label">The #1 world-class cloud leader</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val" data-slot-id="proof.egress">Zero Downtime Forever</div>
+    <div class="stat-label">24/7 support and instant setup</div>
+  </div>
+</div>
+
+<section class="section">
+  <h3 data-slot-id="specs.h2">Everything You Need in One Holistic Platform to Elevate Your Cloud Journey</h3>
+  <p class="section-intro">
+    Whether you're a nimble startup or a global enterprise, our platform understands your infrastructure needs and empowers teams to scale with no friction, no limits, and no compromise.
+  </p>
+  <div class="cards">
+    <div class="card">
+      <h4 data-slot-id="card.regions.title">Seamless Global Cloud Infrastructure Synergy</h4>
+      <p data-slot-id="card.regions.body">Our robust global cloud infrastructure synergy effortlessly streamlines your deployments across worldwide regions so modern teams can unlock frictionless reliability at scale.</p>
+      <a class="card-link" href="#regions">Learn More</a>
+    </div>
+    <div class="card">
+      <h4 data-slot-id="card.rollback.title">Transformative Automated Rollback Experience</h4>
+      <p data-slot-id="card.rollback.body">Experience a transformative automated rollback experience that is designed to empower developers to supercharge release confidence with world-class precision and zero headaches.</p>
+      <a class="card-link" href="#rollbacks">Read More</a>
+    </div>
+    <div class="card">
+      <h4 data-slot-id="card.billing.title">Revolutionary Transparent Pricing Ecosystem</h4>
+      <p data-slot-id="card.billing.body">Ready to get started? Discover how our revolutionary transparent pricing ecosystem takes your cloud budget to the next level with effortless predictability like never before.</p>
+      <a class="card-link" href="#pricing">See More</a>
+    </div>
+  </div>
+  <div class="wide-strip">Trusted by thousands of award-winning organizations across the globe.</div>
+</section>
+</body>
+</html>

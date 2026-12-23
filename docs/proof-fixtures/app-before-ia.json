@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "ia_id": "ia_ledgergrid_before_v1",
+  "ledger_id": "ledger_ledgergrid_v1",
+  "surface": "app_ui",
+  "locale": "en-US",
+  "primary_goal": "Manage workspace billing, webhooks, and workspace deletion",
+  "ooux_objects": [
+    {
+      "name": "Workspace",
+      "core_attributes": ["slug", "plan", "api_keys_count", "retention_months"],
+      "user_actions": ["Update billing card", "Add webhook endpoint", "Delete workspace"],
+      "relationships": ["Workspace owns API keys and Webhooks"]
+    }
+  ],
+  "nav_tree": [
+    { "id": "nav.overview", "label_intent": "Overview", "target_goal": "Inspect workspace summary", "children": [] },
+    { "id": "nav.invoices", "label_intent": "Invoices", "target_goal": "Download invoices", "children": [] },
+    { "id": "nav.api_keys", "label_intent": "API keys", "target_goal": "Manage API keys", "children": [] },
+    { "id": "nav.webhooks", "label_intent": "Webhooks", "target_goal": "Configure webhooks", "children": [] },
+    { "id": "nav.settings", "label_intent": "Settings", "target_goal": "Edit workspace settings", "children": [] }
+  ],
+  "priority_guide": [
+    {
+      "block_id": "header",
+      "rank": 1,
+      "user_question_answered": "Which settings screen am I on?",
+      "discipline": "ia",
+      "medium": "text",
+      "medium_rationale": "Short OOUX page title.",
+      "required_fact_refs": [],
+      "planned_slots": ["page.title"]
+    },
+    {
+      "block_id": "billing",
+      "rank": 2,
+      "user_question_answered": "Why did billing fail and how do I fix it?",
+      "discipline": "ux_writing",
+      "medium": "interactive",
+      "medium_rationale": "Form with error recovery and billing email.",
+      "required_fact_refs": ["F3", "F5"],
+      "planned_slots": ["billing.field_label", "billing.helper", "billing.error", "billing.save_btn"]
+    },
+    {
+      "block_id": "webhooks",
+      "rank": 3,
+      "user_question_answered": "How do I start receiving invoice webhook events?",
+      "discipline": "ux_writing",
+      "medium": "interactive",
+      "medium_rationale": "Empty state with immediate first action.",
+      "required_fact_refs": ["F4"],
+      "planned_slots": ["webhooks.empty_title", "webhooks.empty_body", "webhooks.add_btn"]
+    },
+    {
+      "block_id": "danger_modal",
+      "rank": 4,
+      "user_question_answered": "What is permanently lost if I delete acme-prod?",
+      "discipline": "ux_writing",
+      "medium": "interactive",
+      "medium_rationale": "Destructive confirmation modal stating full blast radius.",
+      "required_fact_refs": ["F1", "F2"],
+      "planned_slots": ["modal.title", "modal.body", "modal.confirm_btn", "modal.cancel_btn"]
+    }
+  ],
+  "excluded_sections": [
+    {
+      "section_name": "welcome_marketing_banner",
+      "reason": "out_of_single_goal",
+      "detail": "Settings screens exclude marketing greetings."
+    }
+  ],
+  "max_typographic_levels": 3
+}

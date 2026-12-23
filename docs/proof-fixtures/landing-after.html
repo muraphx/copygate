@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Portline - Deploy Dockerfiles to Isolated Linux Nodes</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0b1020;
+    color: #f1f5f9;
+    line-height: 1.55;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid #1e293b;
+    background: #0f172a;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .logo {
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    text-decoration: none;
+  }
+  nav {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  nav a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  nav a:hover { color: #ffffff; }
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 56px 24px 72px;
+  }
+  .hero {
+    max-width: 720px;
+    margin-bottom: 44px;
+  }
+  h1 {
+    font-size: 44px;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    margin: 0 0 16px;
+    color: #ffffff;
+    font-weight: 800;
+  }
+  .hero-sub {
+    font-size: 18px;
+    color: #cbd5e1;
+    margin: 0 0 28px;
+    max-width: 620px;
+  }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-primary {
+    display: inline-block;
+    background: #2dd4bf;
+    color: #042f2e;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    border: 0;
+  }
+  .btn-secondary {
+    display: inline-block;
+    background: transparent;
+    color: #f1f5f9;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    border: 1px solid #475569;
+  }
+  .cli-box {
+    display: inline-block;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 13px;
+    background: #111827;
+    border: 1px solid #334155;
+    color: #99f6e4;
+    padding: 10px 14px;
+    border-radius: 8px;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 52px;
+  }
+  .metric-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .metric-value {
+    font-size: 16px;
+    line-height: 1.35;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.25;
+    margin: 0 0 20px;
+    color: #ffffff;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 10px;
+    padding: 22px;
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    color: #ffffff;
+  }
+  .card p {
+    margin: 0;
+    font-size: 14px;
+    color: #cbd5e1;
+  }
+  @media (max-width: 760px) {
+    header { padding: 14px 16px; }
+    main { padding: 32px 16px 48px; }
+    h1 { font-size: 30px; }
+    .metrics, .cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Portline</div>
+  <nav aria-label="Primary navigation">
+    <a href="#docs" data-slot-id="nav.docs">Docs</a>
+    <a href="#pricing" data-slot-id="nav.pricing">Pricing</a>
+    <a href="#regions" data-slot-id="nav.regions">Regions</a>
+    <a href="#security" data-slot-id="nav.security">Security</a>
+    <a href="#status" data-slot-id="nav.status">Status</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-heading">
+    <h1 id="hero-heading" data-slot-id="hero.h1">Deploy Dockerfiles to isolated Linux nodes</h1>
+    <p class="hero-sub" data-slot-id="hero.subhead">Ship any container in 19 seconds with one CLI command and commit SHA rollbacks.</p>
+    <div class="cta-row">
+      <a class="btn-primary" href="#install" data-slot-id="hero.cta" aria-label="Install Portline CLI">Install CLI</a>
+      <a class="btn-secondary" href="#docs" data-slot-id="hero.cta_secondary" aria-label="Read Portline documentation">Read docs</a>
+      <code class="cli-box">npx portline deploy</code>
+    </div>
+  </section>
+
+  <section class="metrics" aria-label="Verified platform benchmarks">
+    <div class="metric-card">
+      <p class="metric-value" data-slot-id="proof.deploy_speed">19 seconds median deploy (140 repos)</p>
+    </div>
+    <div class="metric-card">
+      <p class="metric-value" data-slot-id="proof.flat_price">$24/month for 4 vCPU, 8 GB RAM</p>
+    </div>
+    <div class="metric-card">
+      <p class="metric-value" data-slot-id="proof.egress">2 TB monthly transfer included</p>
+    </div>
+  </section>
+
+  <section id="regions" aria-labelledby="specs-heading">
+    <h2 id="specs-heading" data-slot-id="specs.h2">Predictable Linux nodes, fixed monthly billing</h2>
+    <div class="cards">
+      <article class="card">
+        <h3 data-slot-id="card.regions.title">Frankfurt and Virginia VMs</h3>
+        <p data-slot-id="card.regions.body">Each container runs inside an isolated Linux kernel with no shared runtime.</p>
+      </article>
+      <article class="card">
+        <h3 data-slot-id="card.rollback.title">Commit SHA rollbacks</h3>
+        <p data-slot-id="card.rollback.body">Revert broken releases immediately from the terminal using any previous Git hash.</p>
+      </article>
+      <article class="card" id="pricing">
+        <h3 data-slot-id="card.billing.title">Flat node pricing</h3>
+        <p data-slot-id="card.billing.body">$24/month per environment: 4 vCPU, 8 GB RAM, and 2 TB egress.</p>
+      </article>
+    </div>
+  </section>
+</main>
+</body>
+</html>

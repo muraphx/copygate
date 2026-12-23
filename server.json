@@ -1,0 +1,45 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.muraphx/copygate",
+  "title": "copygate",
+  "description": "Open-source Content-First and Anti-Slop Gate for AI-generated UIs, websites, and visual assets. Zero LLM calls. Deterministic Fast Gate (<200ms) and Playwright Accessibility Tree audit.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/muraphx/copygate",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "copygate",
+      "version": "1.0.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "serve"
+        },
+        {
+          "type": "named",
+          "name": "--mcp"
+        },
+        {
+          "type": "named",
+          "name": "--transport",
+          "value": "stdio"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "MCP_ALLOW_LOCALHOST_AUDIT",
+          "description": "Set to 'true' to allow auditing localhost URLs in local stdio mode.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

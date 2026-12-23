@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "ia_id": "ia_tracebench_after_v1",
+  "ledger_id": "ledger_tracebench_v1",
+  "surface": "visual_piece",
+  "visual_subformat": "ad_static",
+  "locale": "en-US",
+  "primary_goal": "Communicate local Go and Rust flamegraph viewer in under 3 seconds",
+  "ooux_objects": [],
+  "nav_tree": [],
+  "priority_guide": [
+    {
+      "block_id": "anchor",
+      "rank": 1,
+      "user_question_answered": "What does TraceBench do?",
+      "discipline": "conversion_copy",
+      "medium": "text",
+      "medium_rationale": "Single dominant headline at typographic level 1.",
+      "required_fact_refs": ["F1"],
+      "planned_slots": ["visual.headline"]
+    },
+    {
+      "block_id": "proof",
+      "rank": 2,
+      "user_question_answered": "What is the binary footprint and privacy guarantee?",
+      "discipline": "conversion_copy",
+      "medium": "metric",
+      "medium_rationale": "Grounded size and local-only callout at typographic level 2.",
+      "required_fact_refs": ["F2"],
+      "planned_slots": ["visual.callout"]
+    },
+    {
+      "block_id": "action",
+      "rank": 3,
+      "user_question_answered": "What is the single next step?",
+      "discipline": "conversion_copy",
+      "medium": "text",
+      "medium_rationale": "Two-word verb-object CTA stamp at typographic level 3.",
+      "required_fact_refs": ["F3"],
+      "planned_slots": ["visual.cta"]
+    }
+  ],
+  "excluded_sections": [
+    {
+      "section_name": "support_paragraph",
+      "reason": "visual_piece_density_cap",
+      "detail": "Removed multi-sentence support copy to stay under the 15-word static ad ceiling."
+    },
+    {
+      "section_name": "unverified_rating_callout",
+      "reason": "no_fact_evidence",
+      "detail": "Removed fabricated 50,000+ teams and 4.9-star claims."
+    }
+  ],
+  "max_typographic_levels": 3
+}

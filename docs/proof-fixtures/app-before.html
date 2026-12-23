@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LedgerGrid - Workspace Control Hub</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    line-height: 1.5;
+  }
+  .shell {
+    display: flex;
+    min-height: 900px;
+  }
+  aside {
+    width: 240px;
+    background: #ffffff;
+    border-right: 1px solid #e2e8f0;
+    padding: 20px 16px;
+    flex-shrink: 0;
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 16px;
+    margin-bottom: 18px;
+    color: #0f172a;
+  }
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  nav a {
+    padding: 7px 10px;
+    border-radius: 6px;
+    color: #475569;
+    text-decoration: none;
+    font-size: 13px;
+  }
+  nav a.active {
+    background: #eef2ff;
+    color: #3730a3;
+    font-weight: 600;
+  }
+  .content {
+    flex: 1;
+    padding: 28px 36px;
+    max-width: 1020px;
+  }
+  .card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  h3 { font-size: 16px; margin: 0 0 8px; }
+  .muted { color: #64748b; font-size: 14px; margin: 0 0 14px; }
+  .error-banner {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  input[type="text"] {
+    width: 420px;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  .fake-btn {
+    display: inline-block;
+    background: #4f46e5;
+    color: #ffffff;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .fake-btn-danger {
+    display: inline-block;
+    background: #dc2626;
+    color: #ffffff;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .fake-btn-ghost {
+    display: inline-block;
+    background: #f1f5f9;
+    color: #334155;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 8px;
+  }
+  .modal-card {
+    border: 1px solid #fca5a5;
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    border: 0;
+    background: #f1f5f9;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand">LedgerGrid</div>
+    <nav>
+      <a href="#home">Home Hub</a>
+      <a href="#discover">Discover Solutions</a>
+      <a href="#invoices">Invoice Synergy</a>
+      <a href="#keys">API Key Center</a>
+      <a href="#webhooks">Webhook Journey</a>
+      <a href="#analytics">Analytics Hub</a>
+      <a href="#team">Team Ecosystem</a>
+      <a href="#integrations">Integrations</a>
+      <a href="#settings" class="active">Settings</a>
+    </nav>
+  </aside>
+
+  <div class="content">
+    <h1 data-slot-id="page.title">Your Comprehensive Workspace Configuration and Billing Experience Hub</h1>
+    <p class="muted">Welcome! Empower your modern finance team to seamlessly streamline settings across your holistic workspace journey with 100% guaranteed instant processing.</p>
+
+    <div class="card">
+      <h3 data-slot-id="billing.field_label">Enter Your Organization Billing Email Address</h3>
+      <div class="error-banner error" data-slot-id="billing.error">Oops! Our robust billing system hit an unexpected snag while seamlessly attempting to process your payment card, so please check your settings soon!</div>
+      <input type="text" name="input_1" value="billing@acme.example" />
+      <p class="muted" data-slot-id="billing.helper">Enter your organization billing email address here so our platform understands where to effortlessly deliver your revolutionary monthly billing notifications.</p>
+      <div class="fake-btn" onclick="void(0)" data-slot-id="billing.save_btn">Submit</div>
+    </div>
+
+    <div class="card">
+      <h3 data-slot-id="webhooks.empty_title">Looks Like Your Revolutionary Webhook Ecosystem Is Waiting to Get Started</h3>
+      <p class="muted" data-slot-id="webhooks.empty_body">Ready to get started? Let's dive in and empower our cutting-edge platform to understand your real-time events seamlessly with zero friction and instant setup!</p>
+      <div class="fake-btn" onclick="void(0)" data-slot-id="webhooks.add_btn">Learn More</div>
+    </div>
+
+    <div class="modal-card">
+      <button class="modal-close" type="button">
+        <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 2L10 10M10 2L2 10" stroke="#334155" stroke-width="1.8"/></svg>
+      </button>
+      <h3 data-slot-id="modal.title">Are You Sure You Want to Proceed?</h3>
+      <p class="muted" data-slot-id="modal.body">Delete workspace?</p>
+      <div class="fake-btn-danger" onclick="void(0)" data-slot-id="modal.confirm_btn">Continue</div>
+      <div class="fake-btn-ghost" onclick="void(0)" data-slot-id="modal.cancel_btn">OK</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

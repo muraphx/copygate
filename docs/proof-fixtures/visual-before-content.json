@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "content_id": "content_tracebench_before_v1",
+  "ia_id": "ia_tracebench_before_v1",
+  "ledger_id": "ledger_tracebench_v1",
+  "surface": "visual_piece",
+  "locale": "en-US",
+  "locked": false,
+  "total_word_cap": 15,
+  "slots": [
+    {
+      "slot_id": "visual.headline",
+      "block_id": "anchor",
+      "slot_type": "headline",
+      "discipline": "conversion_copy",
+      "medium": "text",
+      "content": "Unlock 10x Faster Seamless Flamegraph Synergy for Modern Teams Like Never Before",
+      "fact_refs": [],
+      "budgets": { "min_words": 3, "max_words": 7, "max_chars": 54 },
+      "a11y_semantics": { "role": "heading", "heading_level": 1, "accessible_name": "Unlock Seamless Flamegraph Synergy", "state": {} },
+      "swap_test_checked": false
+    },
+    {
+      "slot_id": "visual.support",
+      "block_id": "anchor",
+      "slot_type": "support_line",
+      "discipline": "conversion_copy",
+      "medium": "text",
+      "content": "In today's fast-paced engineering landscape, it's not just profiling, it's a transformative paradigm shift designed to effortlessly empower Go and Rust developers with holistic clarity.",
+      "fact_refs": [],
+      "budgets": { "min_words": 3, "max_words": 10, "max_chars": 75 },
+      "a11y_semantics": { "role": "paragraph", "accessible_name": "Support text", "state": {} },
+      "swap_test_checked": false
+    },
+    {
+      "slot_id": "visual.callout",
+      "block_id": "proof",
+      "slot_type": "data_callout",
+      "discipline": "conversion_copy",
+      "medium": "metric",
+      "content": "Trusted by 50,000+ elite teams and rated 4.9 stars worldwide!",
+      "fact_refs": [],
+      "budgets": { "min_words": 1, "max_words": 5, "max_chars": 36 },
+      "a11y_semantics": { "role": "status", "accessible_name": "Social proof", "state": {} },
+      "swap_test_checked": false
+    },
+    {
+      "slot_id": "visual.cta",
+      "block_id": "action",
+      "slot_type": "cta_stamp",
+      "discipline": "conversion_copy",
+      "medium": "text",
+      "content": "Discover How Today",
+      "fact_refs": [],
+      "budgets": { "min_words": 2, "max_words": 3, "max_chars": 24 },
+      "a11y_semantics": { "role": "button", "accessible_name": "Learn More", "state": {} },
+      "swap_test_checked": false
+    }
+  ]
+}

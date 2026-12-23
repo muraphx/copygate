@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://copygate.dev/schemas/fact-ledger.schema.json",
+  "title": "FactLedger",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "ledger_id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+    },
+    "surface": {
+      "type": "string",
+      "enum": [
+        "app_ui",
+        "website_landing",
+        "visual_piece"
+      ],
+      "description": "Target artifact surface: product UI, website/landing page, or static/sequential visual piece."
+    },
+    "locale": {
+      "default": "en-US",
+      "type": "string",
+      "enum": [
+        "en-US",
+        "pt-BR"
+      ],
+      "description": "Primary language and editorial locale pack."
+    },
+    "intake_situation": {
+      "type": "string",
+      "enum": [
+        "A_blank_intake",
+        "B_real_voice_draft",
+        "C_point_edit"
+      ],
+      "description": "Intake classification: fresh spec, authentic draft to preserve, or targeted point edit."
+    },
+    "target_audience": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200
+    },
+    "single_user_action": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160
+    },
+    "facts": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^F[1-9][0-9]*$",
+            "description": "Canonical fact identifier in FactLedger (F1, F2, ...)."
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 320,
+            "description": "Atomic factual statement verifiable against primary input."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "product_capability",
+              "metric_proof",
+              "pricing_terms",
+              "constraint_limit",
+              "audience_context",
+              "voice_quote",
+              "compliance_safety"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "user_input",
+                  "codebase_inspection",
+                  "documentation",
+                  "customer_voc",
+                  "analytics_report"
+                ]
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              }
+            },
+            "required": [
+              "kind",
+              "reference"
+            ],
+            "additionalProperties": false
+          },
+          "verifiable": {
+            "type": "boolean"
+          },
+          "numeric_values": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "preserve_verbatim": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "statement",
+          "category",
+          "source",
+          "verifiable",
+          "numeric_values",
+          "preserve_verbatim"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "missing_facts": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "need_tag": {
+            "type": "string",
+            "pattern": "^\\[NEED:\\s+.+\\]$"
+          },
+          "affected_slots": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+              "description": "Unique lowercase slot identifier."
+            }
+          },
+          "blocking": {
+            "type": "boolean"
+          },
+          "unlock_path": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 280
+          },
+          "safe_fallback": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 280
+          }
+        },
+        "required": [
+          "need_tag",
+          "affected_slots",
+          "blocking",
+          "unlock_path",
+          "safe_fallback"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "domain_terms": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      }
+    },
+    "entities": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      }
+    },
+    "locked_scope_slots": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+        "description": "Unique lowercase slot identifier."
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "ledger_id",
+    "created_at",
+    "surface",
+    "locale",
+    "intake_situation",
+    "target_audience",
+    "single_user_action",
+    "facts",
+    "missing_facts",
+    "domain_terms",
+    "entities",
+    "locked_scope_slots"
+  ],
+  "additionalProperties": false
+}

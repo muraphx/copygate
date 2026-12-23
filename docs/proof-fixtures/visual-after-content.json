@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "content_id": "content_tracebench_after_v1",
+  "ia_id": "ia_tracebench_after_v1",
+  "ledger_id": "ledger_tracebench_v1",
+  "surface": "visual_piece",
+  "locale": "en-US",
+  "locked": false,
+  "total_word_cap": 15,
+  "slots": [
+    {
+      "slot_id": "visual.headline",
+      "block_id": "anchor",
+      "slot_type": "headline",
+      "discipline": "conversion_copy",
+      "medium": "text",
+      "content": "Local flamegraphs for Go and Rust",
+      "fact_refs": ["F1"],
+      "budgets": { "min_words": 3, "max_words": 7, "max_chars": 54 },
+      "a11y_semantics": { "role": "heading", "heading_level": 1, "accessible_name": "Local flamegraphs for Go and Rust", "state": {} },
+      "swap_test_checked": true
+    },
+    {
+      "slot_id": "visual.callout",
+      "block_id": "proof",
+      "slot_type": "data_callout",
+      "discipline": "conversion_copy",
+      "medium": "metric",
+      "content": "14 MB binary. Zero cloud.",
+      "fact_refs": ["F2"],
+      "budgets": { "min_words": 1, "max_words": 5, "max_chars": 36 },
+      "a11y_semantics": { "role": "status", "accessible_name": "14 MB binary with zero cloud uploads", "state": {} },
+      "swap_test_checked": true
+    },
+    {
+      "slot_id": "visual.cta",
+      "block_id": "action",
+      "slot_type": "cta_stamp",
+      "discipline": "conversion_copy",
+      "medium": "text",
+      "content": "Install CLI",
+      "fact_refs": ["F3"],
+      "budgets": { "min_words": 2, "max_words": 3, "max_chars": 24 },
+      "a11y_semantics": { "role": "link", "accessible_name": "Install TraceBench CLI", "state": {} },
+      "swap_test_checked": true
+    }
+  ]
+}

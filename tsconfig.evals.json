@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "evals",
+    "outDir": "dist-evals",
+    "declaration": false,
+    "sourceMap": false
+  },
+  "include": ["evals/**/*.ts"]
+}

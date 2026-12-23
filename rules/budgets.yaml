@@ -1,0 +1,73 @@
+schema_version: "1.0.0"
+
+# Character expansion multiplier by locale (Portuguese is ~18% longer than English)
+locale_char_multiplier:
+  en-US: 1.0
+  pt-BR: 1.18
+
+# Empirical medians from the 645-record seed corpus:
+# H1 ~7w, Subhead ~15w, CTA ~2w, Nav 3-7 items, Card body ~14w.
+# Every slot sets min_words as a guard against false conciseness.
+surfaces:
+  app_ui:
+    nav_constraints:
+      min_items: 3
+      max_items: 7
+      max_depth: 2
+    slots:
+      nav_item:          { min_words: 1, max_words: 3,  max_chars: 24, pattern: "clear_noun_or_object" }
+      page_title:        { min_words: 1, max_words: 5,  max_chars: 40, pattern: "task_or_domain_object" }
+      button_primary:    { min_words: 2, max_words: 4,  max_chars: 32, pattern: "verb_plus_object" }
+      button_secondary:  { min_words: 1, max_words: 3,  max_chars: 24, pattern: "clear_alternative_or_cancel" }
+      field_label:       { min_words: 1, max_words: 4,  max_chars: 36, pattern: "direct_label" }
+      helper_text:       { min_words: 3, max_words: 14, max_chars: 95, pattern: "format_or_constraint_only" }
+      error_message:     { min_words: 5, max_words: 18, max_chars: 120, pattern: "cause_plus_recovery_step" }
+      empty_state_title: { min_words: 2, max_words: 6,  max_chars: 48, pattern: "factual_state" }
+      empty_state_body:  { min_words: 4, max_words: 16, max_chars: 110, pattern: "immediate_next_action" }
+      modal_title:       { min_words: 2, max_words: 7,  max_chars: 52, pattern: "explicit_action_question" }
+      modal_body:        { min_words: 6, max_words: 24, max_chars: 160, pattern: "consequence_and_reversibility" }
+      toast_message:     { min_words: 2, max_words: 10, max_chars: 72, pattern: "outcome_confirmation" }
+
+  website_landing:
+    nav_constraints:
+      min_items: 3
+      max_items: 7
+      max_depth: 2
+    slots:
+      nav_item:          { min_words: 1, max_words: 3,  max_chars: 22, pattern: "clear_destination" }
+      hero_h1:           { min_words: 4, max_words: 9,  max_chars: 72, pattern: "visualizable_falsifiable_thesis" }
+      hero_subhead:      { min_words: 6, max_words: 18, max_chars: 135, pattern: "mechanism_or_scope_complementing_h1" }
+      hero_cta:          { min_words: 2, max_words: 4,  max_chars: 28, pattern: "verb_plus_concrete_object" }
+      cta_secondary:     { min_words: 2, max_words: 4,  max_chars: 28, pattern: "secondary_action_with_object" }
+      section_h2:        { min_words: 3, max_words: 8,  max_chars: 64, pattern: "single_distinct_argument" }
+      section_lead:      { min_words: 5, max_words: 22, max_chars: 155, pattern: "mechanism_or_evidence_expansion" }
+      card_title:        { min_words: 2, max_words: 5,  max_chars: 40, pattern: "concrete_capability_label" }
+      card_body:         { min_words: 5, max_words: 14, max_chars: 105, pattern: "verifiable_mechanism_or_proof" }
+      proof_metric:      { min_words: 2, max_words: 8,  max_chars: 56, pattern: "grounded_number_with_unit" }
+      faq_question:      { min_words: 4, max_words: 14, max_chars: 95, pattern: "real_user_objection" }
+      faq_answer:        { min_words: 8, max_words: 40, max_chars: 260, pattern: "inverted_pyramid_answer" }
+
+  visual_piece:
+    max_typographic_levels: 3
+    totals:
+      ad_static:         { min_words: 4, max_words: 15, max_chars: 110 }
+      poster:            { min_words: 4, max_words: 15, max_chars: 110 }
+      slide:             { min_words: 6, max_words: 25, max_chars: 175 }
+      carousel_card:     { min_words: 6, max_words: 22, max_chars: 155 }
+    slots:
+      headline:          { min_words: 3, max_words: 7,  max_chars: 54, pattern: "perceptual_anchor_level_1" }
+      support_line:      { min_words: 3, max_words: 10, max_chars: 75, pattern: "optional_level_2_clarifier" }
+      data_callout:      { min_words: 1, max_words: 5,  max_chars: 36, pattern: "grounded_number_stat" }
+      cta_stamp:         { min_words: 2, max_words: 3,  max_chars: 24, pattern: "single_action_or_signoff" }
+
+# Alias mapping for normalized slot type resolution
+slot_aliases:
+  cta_primary: hero_cta
+  primary_cta: hero_cta
+  section_heading: section_h2
+  cta: cta_stamp
+  button: button_primary
+  form_label: field_label
+  heading: section_h2
+  modal: modal_body
+  empty_state: empty_state_body

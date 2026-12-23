@@ -1,0 +1,240 @@
+# Vale-compatible YAML ruleset for pt-BR forensic anti-slop enforcement (9 families)
+# Executed natively in pure TypeScript without requiring an external Vale binary.
+---
+extends: existence
+message: "Empty AI vocabulary detected (pt-BR): '%s'."
+level: error
+ignorecase: true
+nonword: false
+tokens:
+  - '\brevolucion[aá]ri[oa]s?\b'
+  - '\bdesbloquei[ea]\w*\b'
+  - '\bdesbloquear\b'
+  - '\beleve\s+seu\s+n[ií]vel\b'
+  - '\bpotencializ[ae]\w*\b'
+  - '\bimpulsion[ae]\w*\b'
+  - '\balavanqu[ea]\w*\b'
+  - '\bempoder[ae]\w*\b'
+  - '\bdisruptiv[oa]s?\b'
+  - '\bde\s+ponta\b'
+  - '\bsem\s+atritos?\b'
+  - '\bsolu[cç][aã]o\s+(completa|definitiva|robusta)\b'
+  - '\bplataforma\s+robusta\b'
+  - '\bpr[oó]ximo\s+n[ií]vel\b'
+  - '\bhol[ií]stic[oa]s?\b'
+  - '\bsinergias?\b'
+  - '\bexponencia(l|is)\b'
+  - '\btransformador(a|es|as)?\b'
+  - '\bdestrav[ae]\w*\b'
+  - '\bescale\s+sem\s+limites\b'
+  - '\bmaximize\s+seus\s+resultados\b'
+  - '\bsimplifique\s+sua\s+vida\b'
+  - '\bjornada\s+(transformadora|digital|do\s+cliente)\b'
+x_rule_id: SLOP.PTBR.EMPTY_VOCAB
+x_category: empty_ai_vocab
+x_confidence: certain
+x_locale: pt-BR
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_ignore_in_code: true
+x_fix_hint: "Replace '%s' with a concrete action verb or verifiable fact F# from FactLedger."
+
+---
+extends: existence
+message: "Contextual buzzword detected (pt-BR): '%s'. Verify it adds concrete meaning."
+level: warning
+ignorecase: true
+nonword: false
+tokens:
+  - '\bcapacit[ae]\w*\b'
+  - '\brobust[oa]s?\b'
+x_rule_id: SLOP.PTBR.CONTEXTUAL_VOCAB
+x_category: contextual_ai_vocab
+x_confidence: contextual
+x_locale: pt-BR
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_ignore_in_code: true
+x_fix_hint: "Keep '%s' only if it describes real training or statistical rigor; otherwise specify the mechanism."
+
+---
+extends: existence
+message: "Mechanical contrast structure ('nao e X, e Y') detected: '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - 'n[aã]o\s+[eé]\s+(apenas|s[oó]|somente)\s+[^.,;!?]{1,60},\s+(mas(\s+sim)?\s+|[eé]\s+)'
+  - 'n[aã]o\s+se\s+trata\s+(apenas|s[oó]|somente)\s+de\s+[^.,;!?]{2,60},\s+(mas|e)\s+(sim\s+)?de'
+  - 'n[aã]o\s+[eé]\s+sobre\s+[^.,;!?]{2,50},\s+[eé]\s+sobre'
+  - 'mais\s+do\s+que\s+(apenas\s+|um\s+|uma\s+)?[^.,;!?]{2,50},\s+[eé]\s+'
+  - 'muito\s+al[eé]m\s+de\s+[^.,;!?]{2,50},'
+x_rule_id: SLOP.PTBR.NOT_X_BUT_Y
+x_category: rhetorical_template
+x_confidence: certain
+x_locale: pt-BR
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Cut the theatrical negation and state directly what the product does using a fact F#."
+
+---
+extends: existence
+message: "Mechanical negation list ('sem X, sem Y') detected: '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - '\bsem\s+[^.,;!?]{2,30},\s+sem\s+[^.,;!?]{2,30}(,?\s+(e\s+)?sem\s+[^.,;!?]{2,30})?'
+  - '\bnada\s+de\s+[^.,;!?]{2,30},\s+nada\s+de\s+'
+  - '\bchega\s+de\s+[^.,;!?]{2,30},\s+chega\s+de\s+'
+x_rule_id: SLOP.PTBR.NO_X_NO_Y
+x_category: rhetorical_template
+x_confidence: certain
+x_locale: pt-BR
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Replace the negation cadence with one concrete capability or boundary from FactLedger."
+
+---
+extends: existence
+message: "Temporal runway cliche detected (pt-BR): '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - '\bno\s+cen[aá]rio\s+atual\b'
+  - '\bno\s+mundo\s+digital\s+(atual|de\s+hoje)\b'
+  - '\bem\s+um\s+mundo\s+(cada\s+vez\s+mais|em\s+constante)\b'
+  - '\bna\s+era\s+da\b'
+  - '\bem\s+constante\s+(evolu[cç][aã]o|mudan[cç]a)\b'
+  - '\bem\s+um\s+mercado\s+(cada\s+vez\s+mais\s+competitivo|em\s+constante)\b'
+  - '\bnunca\s+foi\s+t[aã]o\s+(importante|f[aá]cil|essencial)\b'
+  - '\bnos\s+dias\s+de\s+hoje\b'
+  - '\bhoje\s+em\s+dia\b'
+x_rule_id: SLOP.PTBR.TEMPORAL_RUNWAY
+x_category: temporal_runway
+x_confidence: certain
+x_locale: pt-BR
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Delete the opening filler and start immediately with the product mechanism or outcome."
+
+---
+extends: existence
+message: "Significance inflation or hype detected (pt-BR): '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - '\bo\s+futuro\s+d(a|o|e)\b'
+  - '\bredefin(indo|a)\s+(a\s+forma\s+como|o\s+jeito)\b'
+  - '\bmude\s+o\s+jogo\b'
+  - '\bvirada\s+de\s+chave\b'
+  - '\bcomo\s+voc[eê]\s+nunca\s+viu\b'
+  - '\btudo\s+o\s+que\s+voc[eê]\s+precisa\s+em\s+um\s+s[oó]\s+lugar\b'
+  - '\bfeito\s+para\s+equipes\s+modernas\b'
+  - '\bpadr[aã]o\s+ouro\b'
+  - '\bclasse\s+mundial\b'
+  - '\bde\s+forma\s+simples\s+e\s+intuitiva\b'
+  - '\bcom\s+apenas\s+alguns\s+cliques\b'
+x_rule_id: SLOP.PTBR.SIGNIFICANCE_INFLATION
+x_category: significance_inflation
+x_confidence: certain
+x_locale: pt-BR
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Cut inflated claim '%s' and replace with a verifiable fact F# from FactLedger."
+
+---
+extends: existence
+message: "Actorless passive phrasing detected (pt-BR): '%s'."
+level: warning
+ignorecase: true
+nonword: true
+raw:
+  - '\b(foi|[eé]|s[aã]o|foram)\s+(projetad|desenvolvid|pensad|otimizad|desenhad)[oa]s?\s+para\b'
+  - '\bpode\s+ser\s+(otimizad|utilizad|escalad|personalizad)[oa]\b'
+  - '\b[eé]\s+impulsionad[oa]\s+por\b'
+  - '\bs[aã]o\s+gerenciad[oa]s\s+de\s+forma\b'
+  - '\bgarante-se\s+que\b'
+  - '\boferece-se\s+uma\s+experi[eê]ncia\b'
+x_rule_id: SLOP.PTBR.ACTORLESS_PASSIVE
+x_category: actorless_passive
+x_confidence: contextual
+x_locale: pt-BR
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_error_slots: [hero_h1, hero_cta, button_primary, headline, cta_stamp]
+x_fix_hint: "Rewrite in direct active voice naming the actor and concrete action."
+
+---
+extends: existence
+message: "Chatbot opener or closer framing detected (pt-BR): '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - '^(claro|com\s+certeza|certamente|aqui\s+est[aá]|[oó]tima\s+pergunta)!'
+  - '\bvamos\s+mergulhar\b'
+  - '\bem\s+resumo,'
+  - '\bem\s+conclus[aã]o,'
+  - '\bpronto\s+para\s+(come[cç]ar|transformar|elevar)\?'
+  - '\bcomece\s+sua\s+jornada\b'
+  - '\bdescubra\s+como\b'
+  - '\bd[eê]\s+o\s+pr[oó]ximo\s+passo\s+hoje\b'
+x_rule_id: SLOP.PTBR.CHATBOT_FRAMING
+x_category: chatbot_framing
+x_confidence: certain
+x_locale: pt-BR
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Remove chatbot framing '%s' and keep only the direct product statement."
+
+---
+extends: existence
+message: "Corporate gerundism or stacked gerunds detected (pt-BR): '%s'."
+level: error
+ignorecase: true
+nonword: false
+raw:
+  - '\b(vamos|iremos|estaremos|vai|ir[aá]|poder[aá]|dever[aá])\s+estar\s+[a-z\u00C0-\u00FF]+(ando|endo|indo)\b'
+  - '\bpodendo\s+estar\s+[a-z\u00C0-\u00FF]+(ando|endo|indo)\b'
+  - '\b(garantindo|proporcionando|permitindo|possibilitando)\s+assim\b'
+  - '([a-z\u00C0-\u00FF]{4,}(ando|endo|indo)\b[^.!?]{0,40}){3,}'
+x_rule_id: SLOP.PTBR.GERUNDISM
+x_category: corporate_gerundism
+x_confidence: certain
+x_locale: pt-BR
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Replace bureaucratic gerundism with direct present or simple future tense."
+
+---
+extends: existence
+message: "Inanimate mental verb attributed to software (pt-BR): '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - '\b(a\s+plataforma|o\s+sistema|a\s+ferramenta|o\s+aplicativo|o\s+app|o\s+software|o\s+painel|a\s+interface|o\s+produto|nossa\s+solu[cç][aã]o)\s+(entende|compreende|pensa|sabe|sente|se\s+preocupa|cuida\s+de\s+voc[eê]|decide\s+por\s+voc[eê]|adivinha|aprende\s+suas\s+necessidades)\b'
+x_rule_id: SLOP.PTBR.INANIMATE_MENTAL
+x_category: anthropomorphism
+x_confidence: certain
+x_locale: pt-BR
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "State the concrete software operation (filters, computes, alerts) instead of human cognition."
+
+---
+extends: substitution
+message: "Generic CTA label detected (pt-BR): '%s'. Use verb + concrete object."
+level: error
+ignorecase: true
+nonword: true
+swap:
+  '^saiba\s+mais$': 'Ver detalhes do plano'
+  '^clique\s+aqui$': 'Abrir recurso'
+  '^ver\s+mais$': 'Ver todos os itens'
+  '^leia\s+mais$': 'Ler guia completo'
+  '^continuar$': 'Continuar para pagamento'
+  '^enviar$': 'Enviar formulario'
+  '^acessar$': 'Abrir painel'
+  '^aqui$': 'Abrir destino'
+  '^ok$': 'Confirmar acao'
+x_rule_id: SLOP.CTA.PTBR_GENERIC
+x_category: generic_cta
+x_confidence: certain
+x_locale: pt-BR
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_only_slots: [hero_cta, cta_secondary, button_primary, button_secondary, cta_stamp]
+x_fix_hint: "Replace generic CTA '%s' with a specific verb + object (for example: 'Instalar CLI' or 'Exportar fatura PDF')."

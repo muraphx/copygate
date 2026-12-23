@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "ledger_id": "ledger_portline_v1",
+  "created_at": "2026-12-22T21:00:00Z",
+  "surface": "website_landing",
+  "locale": "en-US",
+  "intake_situation": "A_blank_intake",
+  "target_audience": "Backend engineers deploying Docker containers to Linux servers",
+  "single_user_action": "Install the Portline CLI to deploy a Dockerfile",
+  "facts": [
+    {
+      "id": "F1",
+      "statement": "Deploys Dockerfiles to isolated Linux VMs in Frankfurt and Virginia.",
+      "category": "product_capability",
+      "source": { "kind": "user_input", "reference": "portline-product-spec" },
+      "verifiable": true,
+      "numeric_values": [],
+      "preserve_verbatim": false
+    },
+    {
+      "id": "F2",
+      "statement": "Median cold deploy time is 19 seconds across 140 benchmark repositories.",
+      "category": "metric_proof",
+      "source": { "kind": "analytics_report", "reference": "benchmark-q4-2026.csv" },
+      "verifiable": true,
+      "numeric_values": ["19 seconds", "140"],
+      "preserve_verbatim": false
+    },
+    {
+      "id": "F3",
+      "statement": "Flat pricing is $24/month per environment with 4 vCPU and 8 GB RAM.",
+      "category": "pricing_terms",
+      "source": { "kind": "documentation", "reference": "pricing-schedule-2026" },
+      "verifiable": true,
+      "numeric_values": ["$24", "4", "8"],
+      "preserve_verbatim": false
+    },
+    {
+      "id": "F4",
+      "statement": "Includes 2 TB monthly outbound transfer at zero egress fee.",
+      "category": "pricing_terms",
+      "source": { "kind": "documentation", "reference": "pricing-schedule-2026" },
+      "verifiable": true,
+      "numeric_values": ["2"],
+      "preserve_verbatim": false
+    },
+    {
+      "id": "F5",
+      "statement": "Deploys from a single CLI command: npx portline deploy.",
+      "category": "product_capability",
+      "source": { "kind": "codebase_inspection", "reference": "cli/deploy.ts" },
+      "verifiable": true,
+      "numeric_values": [],
+      "preserve_verbatim": false
+    },
+    {
+      "id": "F6",
+      "statement": "Supports one-command rollback to any previous Git commit SHA.",
+      "category": "product_capability",
+      "source": { "kind": "codebase_inspection", "reference": "cli/rollback.ts" },
+      "verifiable": true,
+      "numeric_values": [],
+      "preserve_verbatim": false
+    }
+  ],
+  "missing_facts": [],
+  "domain_terms": ["Dockerfile", "Dockerfiles", "vCPU", "egress", "SHA"],
+  "entities": ["Portline", "Frankfurt", "Virginia", "Linux", "Git"],
+  "locked_scope_slots": []
+}

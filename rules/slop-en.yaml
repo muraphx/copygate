@@ -1,0 +1,218 @@
+# Vale-compatible YAML ruleset for en-US anti-slop enforcement
+# Executed natively in pure TypeScript without requiring an external Vale binary.
+---
+extends: existence
+message: "Empty AI vocabulary detected: '%s'."
+level: error
+ignorecase: true
+nonword: false
+tokens:
+  - '\bunlock(s|ed|ing)?\b'
+  - '\belevat(e|es|ed|ing)\b'
+  - '\bseamless(ly)?\b'
+  - '\brobust\s+(platform|solution|ecosystem|suite|framework)\b'
+  - '\brevolution(ary|ize|izes|ized|izing)\b'
+  - '\bgame[- ]chang(er|ers|ing)\b'
+  - '\bdelv(e|es|ed|ing)\b'
+  - '\btapestry\b'
+  - '\bbeacon\b'
+  - '\bunleash(es|ed|ing)?\b'
+  - '\bsupercharg(e|es|ed|ing)\b'
+  - '\beffortlessly\s+streamlin(e|es|ed|ing)\b'
+  - '\bstreamlin(e|es|ed|ing)\s+countless\s+workflows\b'
+  - '\bempower(s|ed|ing)?\b'
+  - '\bcutting[- ]edge\b'
+  - '\bnext[- ]gen(eration)?\b'
+  - '\bholistic\b'
+  - '\bsynerg(y|ies|istic)\b'
+  - '\bfrictionless\b'
+  - '\beffortless(ly)?\b'
+  - '\btransformative\b'
+  - '\bparadigm\s+shift\b'
+  - '\bworld[- ]class\b'
+  - '\bstate[- ]of[- ]the[- ]art\b'
+  - '\bharness\s+the\s+power\b'
+  - '\bjourney\b'
+  - '\bleverag(e|es|ed|ing)\b'
+x_rule_id: SLOP.LEX.EN_EMPTY_VOCAB
+x_category: empty_ai_vocab
+x_confidence: certain
+x_locale: en-US
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_ignore_in_code: true
+x_fix_hint: "Replace '%s' with a concrete action verb or verifiable fact F# from FactLedger."
+
+---
+extends: existence
+message: "Contextual buzzword detected: '%s'. Verify it adds concrete meaning."
+level: warning
+ignorecase: true
+nonword: false
+tokens:
+  - '\bstreamlin(e|es|ed|ing)\b'
+  - '\brobust\b'
+  - '\bworkflow(s)?\b'
+x_rule_id: SLOP.LEX.EN_CONTEXTUAL_HYPE
+x_category: contextual_ai_vocab
+x_confidence: contextual
+x_locale: en-US
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_ignore_in_code: true
+x_fix_hint: "Keep '%s' only if it is a precise domain term; otherwise replace with a concrete action or metric."
+
+---
+extends: existence
+message: "Mechanical contrast template ('not just X, but Y') detected: '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - "(?:it|this)['\u2019]s\\s+not\\s+(?:(?:just|only|merely|about)\\s+)?[^.,;!?]{1,60},\\s+(?:it|this)['\u2019]s\\s+"
+  - "\\b(?:it|this)\\s+(?:isn['\u2019]t|is\\s+not)\\s+(?:(?:just|only|merely)\\s+)?[^.,;!?]{1,60},\\s+(?:it|this)['\u2019]s\\s+"
+  - "\\bwe\\s+don['\u2019]t\\s+(?:just|only|merely)\\s+[^.,;!?]{1,60},\\s+we\\s+"
+  - '\bnot\s+(just|only|merely)\s+[^.,;!?]{2,50},\s+but\s+(also\s+)?'
+  - '\bmore\s+than\s+(just\s+)?(a|an)\s+[^.,;!?]{2,45},\s+it\b'
+x_rule_id: SLOP.STRUCT.EN_NOT_X_BUT_Y
+x_category: rhetorical_template
+x_confidence: certain
+x_locale: en-US
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Cut the rhetorical setup and state directly what the product does with a grounded fact F#."
+
+---
+extends: existence
+message: "Mechanical negation list ('no X, no Y') detected: '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - '\bno\s+[^.,;!?]{2,25},\s+no\s+[^.,;!?]{2,25}(,?\s+(and\s+)?no\s+[^.,;!?]{2,25})?'
+  - '\bwhether\s+you[''\u2019]?re\s+[^.,;!?]{2,40}\s+or\s+[^.,;!?]{2,40},'
+x_rule_id: SLOP.STRUCT.EN_NO_X_NO_Y
+x_category: rhetorical_template
+x_confidence: certain
+x_locale: en-US
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Replace the negation formula with one specific capability or constraint backed by FactLedger."
+
+---
+extends: existence
+message: "Temporal runway cliche detected: '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - '\bin\s+today[''\u2019]?s\s+(fast[- ]paced|rapidly\s+evolving|ever[- ]evolving|fast[- ]changing|digital|modern|evolving|competitive)\s+(world|landscape|era|market|environment|ecosystem|industry)\b'
+  - '\bin\s+an\s+era\s+of\b'
+  - '\bnow\s+more\s+than\s+ever\b'
+  - '\bas\s+we\s+navigate\b'
+  - '\bin\s+the\s+ever[- ]evolving\b'
+x_rule_id: SLOP.STRUCT.EN_TEMPORAL_RUNWAY
+x_category: temporal_runway
+x_confidence: certain
+x_locale: en-US
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Delete the opening filler and start with the concrete user action or outcome."
+
+---
+extends: existence
+message: "Significance inflation or unfalsifiable hype detected: '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - '\bredefin(e|es|ed|ing)\s+(the\s+future|how\s+you|the\s+way)\b'
+  - '\bbuilt\s+for\s+modern\s+teams\b'
+  - '\btake\s+your\s+[^.,;!?]{2,35}\s+to\s+the\s+next\s+level\b'
+  - '\blike\s+never\s+before\b'
+  - '\bthe\s+ultimate\s+(solution|platform|tool)\b'
+  - '\beverything\s+you\s+need\s+in\s+one\s+place\b'
+  - '\breimagin(e|es|ed|ing)\s+(how\s+you|the\s+way)\b'
+  - '\ball[- ]in[- ]one\s+solution\b'
+  - '\bunparalleled\s+(control|performance|efficiency|speed|experience)\b'
+x_rule_id: SLOP.TONE.EN_SIGNIFICANCE_INFLATION
+x_category: significance_inflation
+x_confidence: certain
+x_locale: en-US
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Remove inflated claim '%s' and replace it with a falsifiable fact F# that passes the Swap Test."
+
+---
+extends: existence
+message: "Actorless passive phrasing detected: '%s'."
+level: warning
+ignorecase: true
+nonword: true
+raw:
+  - '\b(is|are)\s+designed\s+to\b'
+  - '\bcan\s+be\s+leveraged\b'
+  - '\bis\s+empowered\s+to\b'
+  - '\bis\s+streamlined\s+by\b'
+  - '\bis\s+built\s+to\s+empower\b'
+x_rule_id: SLOP.STRUCT.EN_ACTORLESS_PASSIVE
+x_category: actorless_passive
+x_confidence: contextual
+x_locale: en-US
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_error_slots: [hero_h1, hero_cta, button_primary, headline, cta_stamp]
+x_fix_hint: "Rewrite in active voice naming who does what (for example: 'Checks migrations' instead of 'is designed to check')."
+
+---
+extends: existence
+message: "Chatbot opener or closer framing detected: '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - '^(certainly|sure|absolutely|great\s+question)!'
+  - '\bhere[''\u2019]s\s+(a|your)\s+(quick|comprehensive|complete)\b'
+  - '\blet[''\u2019]s\s+dive\s+in\b'
+  - '\bin\s+conclusion,'
+  - '\bready\s+to\s+(get\s+started|transform|elevate)\?'
+  - '\bstart\s+your\s+journey\b'
+  - '\bdiscover\s+how\b'
+x_rule_id: SLOP.TONE.EN_CHATBOT_FRAMING
+x_category: chatbot_framing
+x_confidence: certain
+x_locale: en-US
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Remove conversational chatbot framing '%s' and state the direct UI message or action."
+
+---
+extends: existence
+message: "Inanimate mental verb attributed to software: '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - '\b(our|the)\s+(platform|tool|app|software|dashboard|system)\s+(understands|thinks|knows|cares|feels|learns\s+your\s+needs)\b'
+x_rule_id: SLOP.STRUCT.EN_INANIMATE_MENTAL
+x_category: anthropomorphism
+x_confidence: certain
+x_locale: en-US
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Describe the actual software mechanism (parses, filters, alerts, calculates) instead of human cognition."
+
+---
+extends: substitution
+message: "Generic CTA label detected: '%s'. Use a verb + concrete object."
+level: error
+ignorecase: true
+nonword: true
+swap:
+  '^learn\s+more$': 'View pricing details'
+  '^click\s+here$': 'Open target resource'
+  '^read\s+more$': 'Read full report'
+  '^see\s+more$': 'Show all items'
+  '^submit$': 'Save changes'
+  '^continue$': 'Continue to checkout'
+  '^proceed$': 'Confirm action'
+  '^ok$': 'Confirm action'
+  '^here$': 'Open destination'
+x_rule_id: SLOP.CTA.EN_GENERIC
+x_category: generic_cta
+x_confidence: certain
+x_locale: en-US
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_only_slots: [hero_cta, cta_secondary, button_primary, button_secondary, cta_stamp]
+x_fix_hint: "Replace generic label '%s' with an explicit verb + object (for example: 'Install CLI' or 'Export invoice PDF')."

@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://copygate.dev/schemas/ia-spec.schema.json",
+  "title": "IASpec",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "ia_id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64
+    },
+    "ledger_id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64
+    },
+    "surface": {
+      "type": "string",
+      "enum": [
+        "app_ui",
+        "website_landing",
+        "visual_piece"
+      ],
+      "description": "Target artifact surface: product UI, website/landing page, or static/sequential visual piece."
+    },
+    "visual_subformat": {
+      "type": "string",
+      "enum": [
+        "ad_static",
+        "poster",
+        "slide",
+        "carousel_card"
+      ]
+    },
+    "locale": {
+      "default": "en-US",
+      "type": "string",
+      "enum": [
+        "en-US",
+        "pt-BR"
+      ],
+      "description": "Primary language and editorial locale pack."
+    },
+    "primary_goal": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 160
+    },
+    "ooux_objects": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 48
+          },
+          "core_attributes": {
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 48
+            }
+          },
+          "user_actions": {
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 48
+            }
+          },
+          "relationships": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 80
+            }
+          }
+        },
+        "required": [
+          "name",
+          "core_attributes",
+          "user_actions",
+          "relationships"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "nav_tree": {
+      "default": [],
+      "maxItems": 7,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "description": "Unique lowercase slot identifier."
+          },
+          "label_intent": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 48
+          },
+          "target_goal": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "children": {
+            "default": [],
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+                  "description": "Unique lowercase slot identifier."
+                },
+                "label_intent": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 48
+                },
+                "target_goal": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 120
+                }
+              },
+              "required": [
+                "id",
+                "label_intent",
+                "target_goal"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label_intent",
+          "target_goal",
+          "children"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "priority_guide": {
+      "minItems": 1,
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "description": "Unique lowercase slot identifier."
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "user_question_answered": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 180
+          },
+          "discipline": {
+            "type": "string",
+            "enum": [
+              "ia",
+              "ux_writing",
+              "conversion_copy"
+            ],
+            "description": "Primary content discipline governing the block or slot."
+          },
+          "medium": {
+            "type": "string",
+            "enum": [
+              "text",
+              "metric",
+              "interactive",
+              "diagram_table",
+              "remove"
+            ],
+            "description": "Stage 2 medium decision before writing prose."
+          },
+          "medium_rationale": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 200
+          },
+          "required_fact_refs": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^F[1-9][0-9]*$",
+              "description": "Canonical fact identifier in FactLedger (F1, F2, ...)."
+            }
+          },
+          "planned_slots": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+              "description": "Unique lowercase slot identifier."
+            }
+          }
+        },
+        "required": [
+          "block_id",
+          "rank",
+          "user_question_answered",
+          "discipline",
+          "medium",
+          "medium_rationale",
+          "required_fact_refs",
+          "planned_slots"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "excluded_sections": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "section_name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "no_fact_evidence",
+              "redundant_with_higher_rank",
+              "communicated_by_ui_state",
+              "out_of_single_goal",
+              "visual_piece_density_cap"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "section_name",
+          "reason",
+          "detail"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "max_typographic_levels": {
+      "default": 3,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    }
+  },
+  "required": [
+    "schema_version",
+    "ia_id",
+    "ledger_id",
+    "surface",
+    "locale",
+    "primary_goal",
+    "ooux_objects",
+    "nav_tree",
+    "priority_guide",
+    "excluded_sections",
+    "max_typographic_levels"
+  ],
+  "additionalProperties": false
+}

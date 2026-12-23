@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "ledger_id": "ledger_tracebench_v1",
+  "created_at": "2026-12-22T21:10:00Z",
+  "surface": "visual_piece",
+  "locale": "en-US",
+  "intake_situation": "A_blank_intake",
+  "target_audience": "Go and Rust systems engineers profiling latency locally",
+  "single_user_action": "Install the TraceBench CLI binary",
+  "facts": [
+    {
+      "id": "F1",
+      "statement": "TraceBench renders local OpenTelemetry flamegraphs for Go and Rust binaries.",
+      "category": "product_capability",
+      "source": { "kind": "user_input", "reference": "tracebench-spec" },
+      "verifiable": true,
+      "numeric_values": [],
+      "preserve_verbatim": false
+    },
+    {
+      "id": "F2",
+      "statement": "Ships as a 14 MB single binary with zero cloud uploads.",
+      "category": "constraint_limit",
+      "source": { "kind": "codebase_inspection", "reference": "release/checksums.txt" },
+      "verifiable": true,
+      "numeric_values": ["14"],
+      "preserve_verbatim": false
+    },
+    {
+      "id": "F3",
+      "statement": "MIT licensed and installs locally via Homebrew or Cargo.",
+      "category": "product_capability",
+      "source": { "kind": "documentation", "reference": "README.md" },
+      "verifiable": true,
+      "numeric_values": [],
+      "preserve_verbatim": false
+    }
+  ],
+  "missing_facts": [],
+  "domain_terms": ["OpenTelemetry", "flamegraphs", "binary", "CLI"],
+  "entities": ["TraceBench", "Go", "Rust", "Homebrew", "Cargo"],
+  "locked_scope_slots": []
+}

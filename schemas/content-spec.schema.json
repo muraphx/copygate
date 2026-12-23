@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://copygate.dev/schemas/content-spec.schema.json",
+  "title": "ContentSpec",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "content_id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64
+    },
+    "ia_id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64
+    },
+    "ledger_id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64
+    },
+    "surface": {
+      "type": "string",
+      "enum": [
+        "app_ui",
+        "website_landing",
+        "visual_piece"
+      ],
+      "description": "Target artifact surface: product UI, website/landing page, or static/sequential visual piece."
+    },
+    "locale": {
+      "default": "en-US",
+      "type": "string",
+      "enum": [
+        "en-US",
+        "pt-BR"
+      ],
+      "description": "Primary language and editorial locale pack."
+    },
+    "locked": {
+      "default": false,
+      "type": "boolean"
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "total_word_cap": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 2000
+    },
+    "slots": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slot_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "description": "Unique lowercase slot identifier."
+          },
+          "block_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "description": "Unique lowercase slot identifier."
+          },
+          "slot_type": {
+            "type": "string",
+            "enum": [
+              "nav_item",
+              "page_title",
+              "button_primary",
+              "button_secondary",
+              "field_label",
+              "helper_text",
+              "error_message",
+              "empty_state_title",
+              "empty_state_body",
+              "modal_title",
+              "modal_body",
+              "toast_message",
+              "hero_h1",
+              "hero_subhead",
+              "hero_cta",
+              "cta_secondary",
+              "section_h2",
+              "section_lead",
+              "card_title",
+              "card_body",
+              "proof_metric",
+              "faq_question",
+              "faq_answer",
+              "headline",
+              "support_line",
+              "data_callout",
+              "cta_stamp"
+            ],
+            "description": "Canonical slot type mapped to rules/budgets.yaml."
+          },
+          "discipline": {
+            "type": "string",
+            "enum": [
+              "ia",
+              "ux_writing",
+              "conversion_copy"
+            ],
+            "description": "Primary content discipline governing the block or slot."
+          },
+          "medium": {
+            "type": "string",
+            "enum": [
+              "text",
+              "metric",
+              "interactive",
+              "diagram_table"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1200
+          },
+          "fact_refs": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^F[1-9][0-9]*$",
+              "description": "Canonical fact identifier in FactLedger (F1, F2, ...)."
+            }
+          },
+          "budgets": {
+            "type": "object",
+            "properties": {
+              "min_words": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "max_words": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              },
+              "max_chars": {
+                "type": "integer",
+                "minimum": 4,
+                "maximum": 1200
+              }
+            },
+            "required": [
+              "min_words",
+              "max_words",
+              "max_chars"
+            ],
+            "additionalProperties": false
+          },
+          "a11y_semantics": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string",
+                "enum": [
+                  "heading",
+                  "button",
+                  "link",
+                  "navigation",
+                  "textbox",
+                  "label",
+                  "alert",
+                  "status",
+                  "dialog",
+                  "region",
+                  "paragraph",
+                  "img"
+                ]
+              },
+              "heading_level": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "accessible_name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 120
+              },
+              "state": {
+                "default": {},
+                "type": "object",
+                "properties": {
+                  "disabled": {
+                    "type": "boolean"
+                  },
+                  "expanded": {
+                    "type": "boolean"
+                  },
+                  "invalid": {
+                    "type": "boolean"
+                  },
+                  "required": {
+                    "type": "boolean"
+                  },
+                  "busy": {
+                    "type": "boolean"
+                  },
+                  "live": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "polite",
+                      "assertive"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "webmcp_action": {
+                "type": "object",
+                "properties": {
+                  "tool_name": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{2,48}$"
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 160
+                  }
+                },
+                "required": [
+                  "tool_name",
+                  "description"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "role",
+              "accessible_name",
+              "state"
+            ],
+            "additionalProperties": false
+          },
+          "pair_redundancy_target": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "description": "Unique lowercase slot identifier."
+          },
+          "swap_test_checked": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "slot_id",
+          "block_id",
+          "slot_type",
+          "discipline",
+          "medium",
+          "content",
+          "fact_refs",
+          "budgets",
+          "a11y_semantics",
+          "swap_test_checked"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "content_id",
+    "ia_id",
+    "ledger_id",
+    "surface",
+    "locale",
+    "locked",
+    "slots"
+  ],
+  "additionalProperties": false
+}

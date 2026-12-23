@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "eval_set": "copygate-gold-v1",
+  "file": "evals/briefs-v1.jsonl",
+  "frozen_at": "2026-12-22T21:35:00Z",
+  "sha256": "72411fe9366b987a5def8290874c0fc32aa28aa17fc6151a2f5d202e74e63e8d",
+  "total_briefs": 60,
+  "stratification": {
+    "surface": {
+      "app_ui": 20,
+      "website_landing": 20,
+      "visual_piece": 20
+    },
+    "locale": {
+      "en-US": 30,
+      "pt-BR": 30
+    },
+    "surface_x_locale": {
+      "app_ui:en-US": 10,
+      "app_ui:pt-BR": 10,
+      "website_landing:en-US": 10,
+      "website_landing:pt-BR": 10,
+      "visual_piece:en-US": 10,
+      "visual_piece:pt-BR": 10
+    },
+    "situation": {
+      "A_raw_brief": 42,
+      "B_real_voice_draft": 12,
+      "C_point_edit": 6
+    },
+    "test_category": {
+      "standard": 48,
+      "missing_data_refusal": 6,
+      "high_risk_anti_false_conciseness": 6
+    },
+    "domain": {
+      "devtools_infra": 12,
+      "b2b_saas": 12,
+      "fintech_payments": 10,
+      "productivity_design": 10,
+      "education_services": 8,
+      "ecommerce_checkout": 8
+    }
+  }
+}

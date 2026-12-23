@@ -1,0 +1,48 @@
+# Optional remote MCP HTTP deployment for a Docker + Traefik VPS (zero serverless dependency)
+services:
+  copygate-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: copygate-mcp
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,noexec,nosuid
+      - /home/node/.cache:size=128m
+    environment:
+      NODE_ENV: production
+      PORT: "8787"
+      MCP_ALLOW_LOCALHOST_AUDIT: "false"
+      PLAYWRIGHT_MAX_CONCURRENCY: "2"
+      COPYGATE_CORPUS_DB: "/app/dist/corpus.sqlite"
+      MCP_AUTH_TOKEN: "${MCP_AUTH_TOKEN:?MCP_AUTH_TOKEN is required}"
+    mem_limit: 1536m
+    cpus: "1.5"
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - traefik_public
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.copygate-mcp.rule=Host(`${COPYGATE_MCP_HOST}`)"
+      - "traefik.http.routers.copygate-mcp.entrypoints=websecure"
+      - "traefik.http.routers.copygate-mcp.tls=true"
+      - "traefik.http.routers.copygate-mcp.tls.certresolver=letsencrypt"
+      - "traefik.http.services.copygate-mcp.loadbalancer.server.port=8787"
+      - "traefik.http.middlewares.copygate-ratelimit.ratelimit.average=30"
+      - "traefik.http.middlewares.copygate-ratelimit.ratelimit.burst=60"
+      - "traefik.http.middlewares.copygate-ratelimit.ratelimit.period=1m"
+      - "traefik.http.middlewares.copygate-bodysize.buffering.maxRequestBodyBytes=1048576"
+      - "traefik.http.middlewares.copygate-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.copygate-headers.headers.frameDeny=true"
+      - "traefik.http.routers.copygate-mcp.middlewares=copygate-ratelimit,copygate-bodysize,copygate-headers"
+
+networks:
+  traefik_public:
+    external: true

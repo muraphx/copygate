@@ -1,0 +1,599 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://copygate.dev/schemas/verification-report.schema.json",
+  "title": "VerificationReport",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "report_id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "fast",
+        "render",
+        "full"
+      ]
+    },
+    "surface": {
+      "type": "string",
+      "enum": [
+        "app_ui",
+        "website_landing",
+        "visual_piece"
+      ],
+      "description": "Target artifact surface: product UI, website/landing page, or static/sequential visual piece."
+    },
+    "locale": {
+      "type": "string",
+      "enum": [
+        "en-US",
+        "pt-BR"
+      ],
+      "description": "Primary language and editorial locale pack."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "incomplete"
+      ]
+    },
+    "exit_code": {
+      "anyOf": [
+        {
+          "type": "number",
+          "const": 0
+        },
+        {
+          "type": "number",
+          "const": 1
+        },
+        {
+          "type": "number",
+          "const": 2
+        }
+      ]
+    },
+    "content_spec_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "duration_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "scores": {
+      "type": "object",
+      "properties": {
+        "hygiene": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "budget_compliance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fact_grounding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ia_integrity": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "agent_readiness": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "visual_density": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "hygiene",
+        "budget_compliance",
+        "fact_grounding",
+        "ia_integrity",
+        "agent_readiness",
+        "visual_density"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "slots_checked": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "warnings": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "slop_errors": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "slop_warnings": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "total_errors": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "total_warnings": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "incomplete_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "total_words": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "slop_hits_per_1k_words": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "slots_checked",
+        "errors",
+        "warnings",
+        "slop_errors",
+        "slop_warnings",
+        "total_errors",
+        "total_warnings",
+        "incomplete_count",
+        "total_words",
+        "slop_hits_per_1k_words"
+      ],
+      "additionalProperties": false
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_.-]{2,63}$"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning"
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "certain",
+              "contextual"
+            ]
+          },
+          "gate": {
+            "type": "string",
+            "enum": [
+              "schema",
+              "slop",
+              "budget",
+              "redundancy",
+              "fact_grounding",
+              "ia_dom",
+              "a11y_agent",
+              "visual_density",
+              "render_drift"
+            ]
+          },
+          "surface": {
+            "type": "string",
+            "enum": [
+              "app_ui",
+              "website_landing",
+              "visual_piece"
+            ],
+            "description": "Target artifact surface: product UI, website/landing page, or static/sequential visual piece."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en-US",
+              "pt-BR"
+            ],
+            "description": "Primary language and editorial locale pack."
+          },
+          "slot": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "selector": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "viewport": {
+            "type": "string",
+            "enum": [
+              "1440x900",
+              "390x844",
+              "all"
+            ]
+          },
+          "measured": {
+            "type": [
+              "number",
+              "string",
+              "boolean"
+            ]
+          },
+          "limit": {
+            "type": [
+              "number",
+              "string",
+              "boolean"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "fix_hint": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 240
+          },
+          "fact_refs_expected": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "rule_id",
+          "severity",
+          "confidence",
+          "gate",
+          "surface",
+          "locale",
+          "measured",
+          "evidence",
+          "fix_hint"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "incomplete_reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64
+          },
+          "gate": {
+            "type": "string",
+            "enum": [
+              "schema",
+              "slop",
+              "budget",
+              "redundancy",
+              "fact_grounding",
+              "ia_dom",
+              "a11y_agent",
+              "visual_density",
+              "render_drift"
+            ]
+          },
+          "slot": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "selector": {
+            "type": "string",
+            "maxLength": 180
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 240
+          },
+          "unlock_path": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "rule_id",
+          "gate",
+          "reason",
+          "unlock_path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "blocking_needs": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "need_tag": {
+            "type": "string",
+            "pattern": "^\\[NEED:\\s+.+\\]$"
+          },
+          "affected_slots": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+              "description": "Unique lowercase slot identifier."
+            }
+          },
+          "blocking": {
+            "type": "boolean"
+          },
+          "unlock_path": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 280
+          },
+          "safe_fallback": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 280
+          }
+        },
+        "required": [
+          "need_tag",
+          "affected_slots",
+          "blocking",
+          "unlock_path",
+          "safe_fallback"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "render_metrics": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "text_to_viewport_ratio": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "h1_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "heading_skips": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "primary_nav_items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "primary_nav_depth": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "horizontal_overflow_px": {
+            "type": "number",
+            "minimum": 0
+          },
+          "contrast_failures": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "contrast_indeterminate": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "text_to_viewport_ratio",
+          "h1_count",
+          "heading_skips",
+          "primary_nav_items",
+          "primary_nav_depth",
+          "horizontal_overflow_px",
+          "contrast_failures",
+          "contrast_indeterminate"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "agent_metrics": {
+      "type": "object",
+      "properties": {
+        "interactive_controls_total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "controls_with_accessible_name_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "clickable_non_semantic_divs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "ambiguous_ctas": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "landmarks_present": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "webmcp_readiness": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "partial",
+            "missing"
+          ]
+        }
+      },
+      "required": [
+        "interactive_controls_total",
+        "controls_with_accessible_name_pct",
+        "clickable_non_semantic_divs",
+        "ambiguous_ctas",
+        "landmarks_present",
+        "webmcp_readiness"
+      ],
+      "additionalProperties": false
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "tool": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "estimated_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "truncated_count": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "ruleset_hash": {
+          "type": "string"
+        },
+        "budgets_hash": {
+          "type": "string"
+        },
+        "viewports_audited": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "1440x900",
+              "390x844"
+            ]
+          }
+        }
+      },
+      "required": [
+        "tool",
+        "estimated_tokens",
+        "truncated_count",
+        "viewports_audited"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "report_id",
+    "checked_at",
+    "mode",
+    "surface",
+    "locale",
+    "status",
+    "exit_code",
+    "duration_ms",
+    "scores",
+    "summary",
+    "violations",
+    "incomplete_reasons",
+    "blocking_needs",
+    "meta"
+  ],
+  "additionalProperties": false
+}

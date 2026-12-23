@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "ia_id": "ia_tracebench_before_v1",
+  "ledger_id": "ledger_tracebench_v1",
+  "surface": "visual_piece",
+  "visual_subformat": "ad_static",
+  "locale": "en-US",
+  "primary_goal": "Communicate local Go and Rust flamegraph viewer in under 3 seconds",
+  "ooux_objects": [],
+  "nav_tree": [],
+  "priority_guide": [
+    {
+      "block_id": "anchor",
+      "rank": 1,
+      "user_question_answered": "What is TraceBench?",
+      "discipline": "conversion_copy",
+      "medium": "text",
+      "medium_rationale": "Single dominant headline.",
+      "required_fact_refs": ["F1"],
+      "planned_slots": ["visual.headline", "visual.support"]
+    },
+    {
+      "block_id": "proof",
+      "rank": 2,
+      "user_question_answered": "What is the concrete footprint?",
+      "discipline": "conversion_copy",
+      "medium": "metric",
+      "medium_rationale": "Single concrete size/privacy callout.",
+      "required_fact_refs": ["F2"],
+      "planned_slots": ["visual.callout"]
+    },
+    {
+      "block_id": "action",
+      "rank": 3,
+      "user_question_answered": "What is the single next step?",
+      "discipline": "conversion_copy",
+      "medium": "text",
+      "medium_rationale": "Short verb-object CTA stamp.",
+      "required_fact_refs": ["F3"],
+      "planned_slots": ["visual.cta"]
+    }
+  ],
+  "excluded_sections": [
+    {
+      "section_name": "feature_bullet_row",
+      "reason": "visual_piece_density_cap",
+      "detail": "Static ad cards allow at most 15 words and 3 typographic levels."
+    }
+  ],
+  "max_typographic_levels": 3
+}
