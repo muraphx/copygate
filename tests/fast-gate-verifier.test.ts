@@ -352,4 +352,56 @@ describe("Deterministic Fast Gate Verifier (EN + PT-BR)", () => {
     assert.equal(rInc.status, "incomplete");
     assert.equal(rInc.summary.incomplete_count, 1, `Expected deduplicated incomplete_count=1, got ${rInc.summary.incomplete_count}`);
   });
+
+  it("catches PT-BR vague exclamative errors + gerundismo and blocks fake CLI flag smuggling while passing real flags", () => {
+    // 1. PT-BR vague exclamative error + corporate gerundismo -> FAIL (error)
+    const ptHits = evaluateSlopText({
+      text: "Oops! Estamos analisando a sua solicitação para estar resolvendo o erro.",
+      slotId: "error_message",
+      slotType: "card_body",
+      surface: "app_ui",
+      locale: "pt-BR",
+    }).filter((v) => v.severity === "error");
+    assert.ok(
+      ptHits.some((v) => v.rule_id === "SLOP.PTBR.VAGUE_ERROR_EXCLAIM"),
+      `Expected SLOP.PTBR.VAGUE_ERROR_EXCLAIM, got ${JSON.stringify(ptHits.map((v) => v.rule_id))}`,
+    );
+    assert.ok(
+      ptHits.some((v) => v.rule_id === "SLOP.PTBR.GERUNDISM"),
+      `Expected SLOP.PTBR.GERUNDISM, got ${JSON.stringify(ptHits.map((v) => v.rule_id))}`,
+    );
+
+    // 2. Fake CLI flag smuggling -> FAIL (fact_grounding)
+    const fxFlagSmuggle = makeValidLandingFixture("en-US");
+    fxFlagSmuggle.contentSpec.slots[1]!.content = "Deploy with `--trusted-by-10000-teams` today.";
+    fxFlagSmuggle.contentSpec.slots[1]!.fact_refs = [];
+    const rFlag = runFastGate(fxFlagSmuggle);
+    assert.equal(rFlag.status, "fail");
+    assert.ok(
+      rFlag.violations.some((v) => v.gate === "fact_grounding"),
+      `Expected fact_grounding violation for fake flag, got ${JSON.stringify(rFlag.violations.map((v) => `${v.gate}:${v.rule_id}`))}`,
+    );
+
+    // Also block `--10x-faster` smuggling
+    const fxSpeedFlag = makeValidLandingFixture("en-US");
+    fxSpeedFlag.contentSpec.slots[1]!.content = "Deploy with `--10x-faster` builds locally.";
+    fxSpeedFlag.contentSpec.slots[1]!.fact_refs = [];
+    const rSpeed = runFastGate(fxSpeedFlag);
+    assert.equal(rSpeed.status, "fail");
+    assert.ok(
+      rSpeed.violations.some((v) => v.gate === "fact_grounding"),
+      `Expected fact_grounding violation for --10x-faster, got ${JSON.stringify(rSpeed.violations.map((v) => `${v.gate}:${v.rule_id}`))}`,
+    );
+
+    // 3. Clean technical CLI flag -> PASS
+    const fxCleanFlag = makeValidLandingFixture("en-US");
+    fxCleanFlag.contentSpec.slots[1]!.content = "Run `npx copygate lint --json` locally.";
+    fxCleanFlag.contentSpec.slots[1]!.fact_refs = [];
+    const rClean = runFastGate(fxCleanFlag);
+    assert.equal(
+      rClean.status,
+      "pass",
+      `Expected pass for clean technical flag, got: ${JSON.stringify(rClean.violations)}`,
+    );
+  });
 });

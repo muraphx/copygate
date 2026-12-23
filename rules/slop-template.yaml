@@ -1,0 +1,207 @@
+# Starter template for community anti-slop locale packs.
+# Copy this file to rules/slop-<locale>.yaml (for example: rules/slop-es.yaml,
+# rules/slop-de.yaml, rules/slop-fr.yaml, rules/slop-ja.yaml, rules/slop-zh-cn.yaml,
+# rules/slop-ko.yaml).
+#
+# Format: Vale-compatible multi-document YAML executed natively in pure TypeScript
+# by src/core/slop-engine.ts (no external Vale binary required).
+#
+# Field reference:
+#   extends:         "existence" (tokens/raw) or "substitution" (swap)
+#   message:         Human-readable violation message; '%s' receives the matched text
+#   level:           "error" (blocking, exit 1) | "warning" | "suggestion"
+#   ignorecase:      true | false (defaults to true)
+#   nonword:         true for multi-word phrases/punctuation, false for word tokens
+#   tokens:          List of regex strings (use \b boundaries when the script supports them)
+#   raw:             List of raw regex strings (avoid nested quantifiers to prevent ReDoS)
+#   swap:            Map of { regex: concrete_example } for generic CTA substitutions
+#   x_rule_id:       Unique ID: SLOP.<LOCALE>.<FAMILY> (e.g. SLOP.ES.EMPTY_VOCAB)
+#   x_category:      Machine category tag (empty_ai_vocab, rhetorical_template, etc.)
+#   x_confidence:    "certain" (blocking) | "contextual" (warning unless error slot)
+#   x_locale:        BCP-47 tag (e.g. es, de, fr, ja, zh-CN, ko)
+#   x_surfaces:      Subset of [app_ui, website_landing, visual_piece]
+#   x_ignore_in_code: true (default) ignores genuine code/CLI spans
+#   x_error_slots:   Optional slot_type list that promotes warnings to errors
+#   x_only_slots:    Optional slot_type list restricting where the rule fires
+#   x_fix_hint:      Concrete repair instruction shown to the agent/developer
+#
+# See rules/slop-ptbr.yaml for a complete, production-tested community locale pack.
+#
+# Rule hygiene checklist:
+#   1. Zero nested quantifiers (assertSafeRegex rejects them at load time).
+#   2. Test against at least 10 clean native human UI strings (target 0% false positives).
+#   3. Test against real LLM slop variants (target high recall on each family).
+#   4. Prefer concrete replacement examples in x_fix_hint.
+#   5. Register the new locale in src/core/schemas.ts, src/core/slop-engine.ts,
+#      and rules/budgets.yaml (if a length multiplier differs from 1.0).
+
+---
+extends: existence
+message: "Empty AI vocabulary detected (<LOCALE>): '%s'."
+level: error
+ignorecase: true
+nonword: false
+tokens:
+  - '\bREPLACE_WITH_EMPTY_BUZZWORD_1\b'
+  - '\bREPLACE_WITH_EMPTY_BUZZWORD_2\b'
+x_rule_id: SLOP.LOCALE.EMPTY_VOCAB
+x_category: empty_ai_vocab
+x_confidence: certain
+x_locale: <LOCALE>
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_ignore_in_code: true
+x_fix_hint: "Replace '%s' with a concrete action verb or verifiable fact F# from FactLedger."
+
+---
+extends: existence
+message: "Contextual buzzword detected (<LOCALE>): '%s'. Verify it adds concrete meaning."
+level: warning
+ignorecase: true
+nonword: false
+tokens:
+  - '\bREPLACE_WITH_CONTEXTUAL_TERM\b'
+x_rule_id: SLOP.LOCALE.CONTEXTUAL_VOCAB
+x_category: contextual_ai_vocab
+x_confidence: contextual
+x_locale: <LOCALE>
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_ignore_in_code: true
+x_fix_hint: "Keep '%s' only if it is a precise domain term; otherwise specify the mechanism."
+
+---
+extends: existence
+message: "Mechanical contrast structure detected (<LOCALE>): '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - 'REPLACE_WITH_NOT_X_BUT_Y_PATTERN'
+x_rule_id: SLOP.LOCALE.NOT_X_BUT_Y
+x_category: rhetorical_template
+x_confidence: certain
+x_locale: <LOCALE>
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Cut the rhetorical negation and state directly what the product does using a fact F#."
+
+---
+extends: existence
+message: "Mechanical negation list detected (<LOCALE>): '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - 'REPLACE_WITH_NO_X_NO_Y_PATTERN'
+x_rule_id: SLOP.LOCALE.NO_X_NO_Y
+x_category: rhetorical_template
+x_confidence: certain
+x_locale: <LOCALE>
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Replace the negation cadence with one concrete capability or boundary from FactLedger."
+
+---
+extends: existence
+message: "Temporal runway cliche detected (<LOCALE>): '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - 'REPLACE_WITH_IN_TODAYS_WORLD_PATTERN'
+x_rule_id: SLOP.LOCALE.TEMPORAL_RUNWAY
+x_category: temporal_runway
+x_confidence: certain
+x_locale: <LOCALE>
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Delete the opening filler and start immediately with the product mechanism or outcome."
+
+---
+extends: existence
+message: "Significance inflation or hype detected (<LOCALE>): '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - 'REPLACE_WITH_HYPE_PATTERN'
+x_rule_id: SLOP.LOCALE.SIGNIFICANCE_INFLATION
+x_category: significance_inflation
+x_confidence: certain
+x_locale: <LOCALE>
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Cut inflated claim '%s' and replace with a verifiable fact F# from FactLedger."
+
+---
+extends: existence
+message: "Actorless passive phrasing detected (<LOCALE>): '%s'."
+level: warning
+ignorecase: true
+nonword: true
+raw:
+  - 'REPLACE_WITH_PASSIVE_PATTERN'
+x_rule_id: SLOP.LOCALE.ACTORLESS_PASSIVE
+x_category: actorless_passive
+x_confidence: contextual
+x_locale: <LOCALE>
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_error_slots: [hero_h1, hero_cta, button_primary, headline, cta_stamp]
+x_fix_hint: "Rewrite in direct active voice naming the actor and concrete action."
+
+---
+extends: existence
+message: "Chatbot opener or closer framing detected (<LOCALE>): '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - 'REPLACE_WITH_CHATBOT_FRAMING_PATTERN'
+x_rule_id: SLOP.LOCALE.CHATBOT_FRAMING
+x_category: chatbot_framing
+x_confidence: certain
+x_locale: <LOCALE>
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Remove chatbot framing '%s' and keep only the direct product statement."
+
+---
+extends: existence
+message: "Inanimate mental verb attributed to software (<LOCALE>): '%s'."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - 'REPLACE_WITH_ANTHROPOMORPHISM_PATTERN'
+x_rule_id: SLOP.LOCALE.INANIMATE_MENTAL
+x_category: anthropomorphism
+x_confidence: certain
+x_locale: <LOCALE>
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "State the concrete software operation (filters, computes, alerts) instead of human cognition."
+
+---
+extends: substitution
+message: "Generic CTA label detected (<LOCALE>): '%s'. Use verb + concrete object."
+level: error
+ignorecase: true
+nonword: true
+swap:
+  '^REPLACE_WITH_LEARN_MORE$': 'View pricing details'
+  '^REPLACE_WITH_CLICK_HERE$': 'Open target resource'
+x_rule_id: SLOP.CTA.LOCALE_GENERIC
+x_category: generic_cta
+x_confidence: certain
+x_locale: <LOCALE>
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_only_slots: [hero_cta, cta_secondary, button_primary, button_secondary, cta_stamp]
+x_fix_hint: "Replace generic CTA '%s' with a specific verb + object."
+
+---
+extends: existence
+message: "Vague or exclamative error copy detected (<LOCALE>): '%s'. State what failed and how to recover."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - 'REPLACE_WITH_OOPS_PATTERN'
+x_rule_id: SLOP.LOCALE.VAGUE_ERROR_EXCLAIM
+x_category: vague_error_copy
+x_confidence: certain
+x_locale: <LOCALE>
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Remove '%s' and state what failed, why, and the concrete next action."

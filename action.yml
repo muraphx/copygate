@@ -1,0 +1,134 @@
+name: copygate
+description: Deterministic Content-First and Anti-Slop Gate for AI-generated UIs, websites, and visual assets. Zero LLM calls.
+author: muraphx
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  content_spec:
+    description: Path to ContentSpec JSON file.
+    required: true
+  ia_spec:
+    description: Path to IASpec JSON file.
+    required: true
+  fact_ledger:
+    description: Path to FactLedger JSON file.
+    required: true
+  locale:
+    description: Expected locale (en-US or pt-BR). Defaults to en-US.
+    required: false
+    default: en-US
+  fail_on:
+    description: Exit condition that fails the job ('fail' fails on exit 1; 'incomplete' fails on exit 1 or 2).
+    required: false
+    default: fail
+  strict_passive:
+    description: Promote actorless passive voice warnings to blocking errors.
+    required: false
+    default: "false"
+  package_spec:
+    description: npm package spec to run via npx (for example copygate@1.0.0 or copygate).
+    required: false
+    default: copygate
+
+outputs:
+  status:
+    description: Verification verdict ('pass', 'fail', or 'incomplete').
+    value: ${{ steps.lint.outputs.status }}
+  exit_code:
+    description: Raw copygate exit code (0, 1, or 2).
+    value: ${{ steps.lint.outputs.exit_code }}
+  content_spec_hash:
+    description: SHA-256 hash emitted when status is pass.
+    value: ${{ steps.lint.outputs.content_spec_hash }}
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js 22
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Run copygate deterministic Fast Gate
+      id: lint
+      shell: bash
+      env:
+        CONTENT_SPEC: ${{ inputs.content_spec }}
+        IA_SPEC: ${{ inputs.ia_spec }}
+        FACT_LEDGER: ${{ inputs.fact_ledger }}
+        EXPECTED_LOCALE: ${{ inputs.locale }}
+        FAIL_ON: ${{ inputs.fail_on }}
+        STRICT_PASSIVE: ${{ inputs.strict_passive }}
+        PACKAGE_SPEC: ${{ inputs.package_spec }}
+      run: |
+        ARGS=(lint --facts "$FACT_LEDGER" --ia "$IA_SPEC" --content "$CONTENT_SPEC")
+        if [ "$STRICT_PASSIVE" = "true" ]; then
+          ARGS+=(--strict-passive)
+        fi
+
+        set +e
+        OUTPUT=$(npx -y "$PACKAGE_SPEC" "${ARGS[@]}")
+        CODE=$?
+        set -e
+
+        echo "$OUTPUT"
+
+        PARSED=$(node -e '
+          try {
+            const r = JSON.parse(process.argv[1]);
+            const parts = [
+              `status=${r.status ?? "unknown"}`,
+              `locale=${r.locale ?? "unknown"}`,
+              `errors=${r.summary?.total_errors ?? r.summary?.errors ?? 0}`,
+              `warnings=${r.summary?.total_warnings ?? r.summary?.warnings ?? 0}`,
+              `incomplete=${r.summary?.incomplete_count ?? 0}`,
+              `hash=${r.content_spec_hash ?? ""}`
+            ];
+            console.log(parts.join("\n"));
+          } catch {
+            console.log("status=error\nlocale=unknown\nerrors=1\nwarnings=0\nincomplete=0\nhash=");
+          }
+        ' "$OUTPUT")
+
+        STATUS=$(echo "$PARSED" | grep '^status=' | cut -d= -f2-)
+        REPORT_LOCALE=$(echo "$PARSED" | grep '^locale=' | cut -d= -f2-)
+        ERRORS=$(echo "$PARSED" | grep '^errors=' | cut -d= -f2-)
+        WARNINGS=$(echo "$PARSED" | grep '^warnings=' | cut -d= -f2-)
+        INCOMPLETE=$(echo "$PARSED" | grep '^incomplete=' | cut -d= -f2-)
+        HASH=$(echo "$PARSED" | grep '^hash=' | cut -d= -f2-)
+
+        {
+          echo "status=$STATUS"
+          echo "exit_code=$CODE"
+          echo "content_spec_hash=$HASH"
+        } >> "$GITHUB_OUTPUT"
+
+        {
+          echo "### copygate Fast Gate"
+          echo ""
+          echo "- **Verdict:** \`$STATUS\` (exit \`$CODE\`)"
+          echo "- **Locale:** \`$REPORT_LOCALE\` (expected \`$EXPECTED_LOCALE\`)"
+          echo "- **Errors / Warnings / Incomplete:** \`$ERRORS\` / \`$WARNINGS\` / \`$INCOMPLETE\`"
+          if [ -n "$HASH" ]; then
+            echo "- **content_spec_hash:** \`$HASH\`"
+          fi
+        } >> "$GITHUB_STEP_SUMMARY"
+
+        if [ "$REPORT_LOCALE" != "unknown" ] && [ "$REPORT_LOCALE" != "$EXPECTED_LOCALE" ]; then
+          echo "::warning::ContentSpec locale ($REPORT_LOCALE) does not match configured locale input ($EXPECTED_LOCALE)."
+        fi
+
+        if [ "$FAIL_ON" = "incomplete" ]; then
+          if [ "$CODE" -ne 0 ]; then
+            exit "$CODE"
+          fi
+        else
+          if [ "$CODE" -eq 1 ]; then
+            exit 1
+          fi
+          if [ "$CODE" -eq 2 ]; then
+            echo "::warning::copygate returned incomplete (exit 2). Resolve [NEED: ...] gaps or set fail_on: incomplete."
+          fi
+        fi

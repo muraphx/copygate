@@ -27,7 +27,7 @@ const SUPERLATIVES_PTBR =
   /\b(o\s+melhor|a\s+melhor|o\s+maior|mais\s+r[aá]pid[oa]|l[ií]der\s+de\s+mercado|n[uú]mero\s+1|primeiro\s+do\s+brasil|zero\s+erros|100%\s+garantido|nunca\s+falha|sempre\s+dispon[ií]vel)\b|#1\b/giu;
 
 const SOCIAL_PROOF_EN =
-  /\b(thousands\s+of|hundreds\s+of|trusted\s+by|used\s+by|loved\s+by|award[- ]winning|certified|rated\s+\d|SOC\s*2|ISO\s*27001|HIPAA|PCI[- ]DSS)\b/gi;
+  /\b(thousands\s+of|hundreds\s+of|trusted[\s-]+by|used[\s-]+by|loved[\s-]+by|award[- ]winning|certified|rated\s+\d|SOC\s*2|ISO\s*27001|HIPAA|PCI[- ]DSS)\b/gi;
 const SOCIAL_PROOF_PTBR =
   /\b(milhares\s+de|centenas\s+de|usado\s+por|empresas\s+confiam|clientes\s+satisfeitos|aprovado\s+por|premiad[oa]|certificad[oa]|SOC\s*2|ISO\s*27001|HIPAA|PCI[- ]DSS)\b/giu;
 

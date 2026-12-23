@@ -125,31 +125,51 @@ export interface SlopExemptions {
 const CLI_BINARIES_RE =
   /^(?:npm|npx|pnpm|yarn|node|git|docker|curl|copygate|python3?|pip|cargo|go|brew|apt|ssh|psql|kubectl|terraform)\s+[a-z0-9_./:-]+(?:\s+[a-z0-9_./:=+-]+)*$/i;
 
+const STRICT_FLAG_RE = /^--?[a-z][a-z0-9]*(?:-[a-z0-9]+){0,2}(?:=[a-z0-9._:/-]+)?$/i;
+
+const SMUGGLED_CLAIM_RE =
+  /(?:^|[-_\s])(?:trusted|loved|used[-_]?by|award|leader|fastest|best|largest|guaranteed|guarantee|uptime|downtime|seamless|revolutionary|unlock|unleash|supercharg\w*|effortless\w*|frictionless|game[-_]?chang\w*|next[-_]?gen\w*|holistic|synerg\w*|world[-_]?class|cutting[-_]?edge|transformative|paradigm|free[-_]?forever|money[-_]?back|thousands|hundreds|millions|number[-_]?one|only[-_]?platform|100%|#1|milhares|centenas|milhoes|melhor|maior|lider|premiad\w*|garantid\w*|revolucion\w*)(?:$|[-_\s\d])|(?:^|[-_\s])\d+(?:x|%|ms|k|m)(?:$|[-_\s])|(?:^|[-_])\d{3,}(?:$|[-_])/i;
+
+function isSafeFlagToken(token: string): boolean {
+  if (!STRICT_FLAG_RE.test(token)) return false;
+  const flagName = token.split("=")[0] ?? token;
+  if (SMUGGLED_CLAIM_RE.test(flagName)) return false;
+  return true;
+}
+
 /**
- * Returns true only when backtick contents look like real code, CLI flags,
- * commands, file paths, or identifier tokens (not prose or marketing copy).
+ * Returns true only when backtick contents look like real code, safe CLI flags,
+ * commands, file paths, or identifier tokens (not prose or smuggled marketing claims).
  */
 export function isCodeLikeSpan(inner: string): boolean {
   const trimmed = inner.trim();
   if (!trimmed) return false;
 
-  // Multi-word spans: only mask if they clearly look like a CLI command, flag invocation, path, or code expression
+  // Multi-word spans: only mask if they clearly look like a CLI command, safe flag sequence, path, or code expression
   if (/\s/.test(trimmed)) {
-    if (CLI_BINARIES_RE.test(trimmed)) return true;
-    if (/\s--?[a-z][a-z0-9-]*/i.test(trimmed)) return true;
+    if (CLI_BINARIES_RE.test(trimmed)) {
+      const tokens = trimmed.split(/\s+/);
+      const flagsOk = tokens
+        .filter((t) => t.startsWith("-"))
+        .every((t) => isSafeFlagToken(t));
+      return flagsOk;
+    }
+    if (trimmed.startsWith("-")) {
+      return trimmed.split(/\s+/).every((t) => isSafeFlagToken(t));
+    }
     if (/[()[\]{};=><|\\]|::|->|=>/.test(trimmed)) return true;
     if (/(?:^|\s)(?:\.\/|\/[\w.-]+\/|[\w.-]+\/[\w.-]+)/.test(trimmed)) return true;
     return false;
   }
 
-  // Single-token spans: mask flags, paths, identifiers with code punctuation/digits, dotted names
-  if (trimmed.startsWith("-")) return true;
+  // Single-token spans: mask safe flags, paths, identifiers with code punctuation/digits, dotted names
+  if (trimmed.startsWith("-")) return isSafeFlagToken(trimmed);
   if (/[/\\_():;=<>[\]{}$@#*&|~`]/.test(trimmed)) return true;
   if (/^[a-z0-9_-]+\.[a-z0-9._-]+$/i.test(trimmed)) return true;
   if (/^[a-z]+[A-Z][A-Za-z0-9]*$/.test(trimmed)) return true; // camelCase identifier
   if (/^[A-Z][A-Z0-9_]+$/.test(trimmed)) return true; // CONSTANT / SQL keyword
-  if (/\d/.test(trimmed) && /[a-z]/i.test(trimmed)) return true; // e.g. node22, v2, sha256
-  // Plain single prose words like `seamless`, `robust`, `unlock` remain scannable!
+  if (/^[a-z][a-z0-9]*\d[a-z0-9]*$/i.test(trimmed)) return true; // e.g. node22, v2, sha256, es2022
+  // Plain single prose words like `seamless`, `robust`, `unlock` and numeric tokens like `10x` remain scannable!
   return false;
 }
 

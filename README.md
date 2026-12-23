@@ -1,5 +1,10 @@
 # copygate
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Node.js >=22](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen.svg)](package.json)
+[![Zero LLM Calls](https://img.shields.io/badge/LLM_calls-0-blue.svg)](#why-deterministic-gates-beat-prompt-only-skills)
+[![Adversarial Suite F1](https://img.shields.io/badge/adversarial_20--case_F1-1.000-brightgreen.svg)](#head-to-head-benchmark)
+
 Open-source Content-First and Anti-Slop Gate for AI-generated UIs, websites, and visual assets.
 
 Stop coding agents from shipping filler UI copy, ungrounded metrics, broken heading hierarchy, and inaccessible controls across `app_ui`, `website_landing`, and `visual_piece` surfaces. Dual-mode runtime: deterministic CLI + `SKILL.md` + MCP v2 server + Playwright Accessibility Tree audit.
@@ -60,24 +65,34 @@ npm run bench
 
 ## Why Deterministic Gates Beat Prompt-Only Skills
 
-`copygate` enforces UI copy and content structure instead of checking copyright, plagiarism, or blog prose:
+Independent evidence from [`dailydotdev/slop-bench`](https://github.com/dailydotdev/slop-bench) (1,100 websites) shows why prompt-only anti-slop instructions are not enough on their own:
 
-- **Prompt-only anti-slop skills drift.** When the same LLM both writes copy and judges its own instructions, constraints degrade under long context, metrics get fabricated outside the source facts, and there is no hard CI exit code.
-- **Classic prose linters miss the UI layer.** Tools like Vale and textlint excel at Markdown documentation, but they do not know slot budgets (`hero_h1`, `primary_cta`, `empty_state`), cannot verify numeric claims against a `FactLedger`, and never inspect rendered DOM headings or the Accessibility Tree.
-- **Commercial copy SaaS platforms add token tax.** Many hosted governance MCPs dump 10k to 40k tokens per tool call behind paid seats and OAuth lock-in. `copygate` caps every MCP response at `<= 2,500` tokens locally, with zero external API calls.
+- **Prompt-only skills can regress output.** 6/18 skills worsened Claude Opus 5.5, and Impeccable scored 14.1 vs 12.5 baseline on Opus 5.5.
+- **Invented metrics still slip through.** Even strong prompt skills produced invented sample figures (Taste Skill 19.0 with 5/25 invented sample figures; Hallmark 2; Impeccable 1).
+- **Minimalist prompts still emit cliches.** "Let the layout do the explaining." reached 5.3 on Fable 5.2.
+- **Classic prose linters miss the UI layer.** Tools like Vale, `write-good`, and `alex` check prose style, not slot budgets (`hero_h1`, `primary_cta`, `empty_state`), `FactLedger` numeric/unit anchoring, or rendered DOM Accessibility Trees.
+- **No external LLM tax.** `copygate` runs deterministically with zero API calls, hard CI exit codes (`0`/`1`/`2`), and MCP responses capped at `<= 2,500` tokens.
 
-`copygate` bridges both layers: lock structured facts and slot-budgeted copy *before* rendering, then verify the rendered DOM and Accessibility Tree *after* rendering.
+`copygate` pairs directly with prompt-based visual and design skills rather than replacing them:
+
+- **`impeccable`, `taste-skill`, `unslop`:** guide visual craft, layout direction, and aesthetic polish; `copygate` enforces deterministic `FactLedger` grounding, slot budgets, anti-slop rules, and rendered A11y exit codes.
+- **Figma MCP:** binds approved `ContentSpec` copy to `#slot:<slot_id>` layers.
+- **shadcn MCP & component libraries:** supply UI primitives while `copygate` locks slot copy and semantic controls.
+- **Playwright MCP:** explores live flows while `copygate audit` and `copygate a11y-agent` enforce heading hierarchy, mobile overflow, contrast, and WebMCP readiness.
 
 ---
 
-## Works Alongside Visual and Component Tools
+## Head-to-Head Benchmark
 
-`copygate` is designed to pair cleanly with visual-direction and UI-assembly stacks rather than replace them:
+Evaluated on our 20-case adversarial UI copy suite (14 slop/smuggling/ungrounded cases including EN + PT-BR, 6 clean human UI controls):
 
-- **Figma MCP:** binds approved `ContentSpec` copy to `#slot:<slot_id>` layers.
-- **shadcn/ui MCP & component libraries:** handles layout primitives while `copygate` locks what each slot says and enforces semantic controls.
-- **Playwright MCP:** explores live flows while `copygate audit` and `copygate a11y-agent` enforce heading hierarchy, mobile overflow, contrast, and WebMCP readiness.
-- **Visual design skills:** control typography, color, spacing, and visual craft; `copygate` controls Information Architecture, factual grounding, anti-slop copy, and Dual-Audience Accessibility Tree operability.
+| Tool | Recall | False Positives | F1 Score | Scope |
+| :--- | :---: | :---: | :---: | :--- |
+| **copygate** | **14/14 (100%)** | **0/6 (0%)** | **1.000** | UI slop + `FactLedger` grounding + code-flag smuggling + PT-BR pack |
+| `write-good` | N/A | N/A | `0.133` | General English prose style heuristics |
+| `alex` | N/A | N/A | `0.133` | Inclusive-language prose checks |
+
+*Transparency note:* The 20-case suite is a targeted adversarial regression check (covering empty vocab, rhetorical templates, vague PT-BR error copy/gerundismo, and fake CLI flag smuggling vs clean UI copy). It is small by design and does not substitute for full cross-model evaluations. Run `npm run bench` to reproduce the 3-surface fixture benchmark in `evals/run.ts`, and `npm run eval:validate` to verify our frozen 60-brief stratified dataset (`evals/briefs-v1.jsonl`).
 
 ---
 
@@ -90,6 +105,9 @@ Requires Node.js `>= 22.0.0`. For `audit`, `a11y-agent`, and `proof`, Chromium i
 ```bash
 # 1. Get IA constraints and Priority Guide template for a surface
 npx copygate blueprint --surface website_landing --domain devtools_infra --locale en-US
+
+# Or run directly from GitHub before npm publish:
+npx github:muraphx/copygate blueprint --surface website_landing --domain devtools_infra --locale en-US
 
 # 2. Get min/max word and character budgets per slot
 npx copygate contract --surface website_landing --locale en-US --slots hero_h1,hero_subhead,primary_cta
@@ -131,6 +149,8 @@ Add this to Claude Code, Cursor, Codex CLI, or Antigravity MCP settings (stdio t
 }
 ```
 
+Before npm publish, swap `"copygate"` for `"github:muraphx/copygate"`.
+
 Stateless HTTP transport is also built in:
 
 ```bash
@@ -139,21 +159,59 @@ npx copygate serve --mcp --transport http --port 8787
 
 Set `MCP_ALLOW_LOCALHOST_AUDIT=true` only when you explicitly want stdio mode to audit `http://localhost` URLs. Remote URLs are SSRF-checked by default.
 
-### Using `SKILL.md` and `AGENTS.md`
+---
 
-- Agents that support skills can load [`skill/SKILL.md`](skill/SKILL.md) directly for the complete 6-stage Content-First protocol.
-- Add this snippet to your project `AGENTS.md` so coding agents never bypass the gate:
+## For coding agents
+
+Paste this 5-line block into your project `AGENTS.md` or `CLAUDE.md` so coding agents never bypass the gate:
 
 ```markdown
-## Copy and IA Gate
-Before shipping UI copy for `app_ui`, `website_landing`, or `visual_piece`:
-1. Follow `skill/SKILL.md` (`FactLedger -> IASpec -> ContentSpec -> Render -> Audit`).
-2. Run `copygate lint --facts ... --ia ... --content ...` and fix only flagged slots (max 2 loops).
-3. Never invent metrics, testimonials, or guarantees; emit `[NEED: evidence]` instead.
-4. Run `copygate audit` and `copygate a11y-agent` on the rendered HTML before finishing.
+## Copy & IA Gate (copygate)
+1. Never edit UI copy directly outside an approved `ContentSpec` (`FactLedger -> IASpec -> ContentSpec -> Render`).
+2. Never invent metrics, testimonials, or guarantees; emit `[NEED: evidence]` instead.
+3. Run `npx copygate lint --facts <ledger> --ia <ia> --content <content>` and patch only flagged slots (max 2 loops).
+4. Run `npx copygate audit --html <file> --content <content>` and `npx copygate a11y-agent --html <file>` before shipping.
+5. Read `skill/SKILL.md` for the full 6-stage protocol.
 ```
 
-Machine-readable discovery is also provided in [`llms.txt`](llms.txt) and [`server.json`](server.json).
+Machine-readable discovery is provided in [`llms.txt`](llms.txt) and [`server.json`](server.json).
+
+---
+
+## GitHub Action
+
+Gate pull requests deterministically in 10 lines of YAML using [`action.yml`](action.yml):
+
+```yaml
+name: Copygate
+on: [pull_request]
+jobs:
+  copy-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: muraphx/copygate@v1
+        with:
+          fact_ledger: docs/specs/fact-ledger.json
+          ia_spec: docs/specs/ia-spec.json
+          content_spec: docs/specs/content-spec.json
+          locale: en-US
+          fail_on: fail
+```
+
+Set `fail_on: incomplete` to also block PRs when unresolved `[NEED: ...]` gaps exist.
+
+---
+
+## Community Locale Packs
+
+`copygate` is **global-first (`en-US` default)** with modular Vale-compatible YAML packs in [`rules/`](rules/):
+
+- **`en-US` (default):** [`rules/slop-en.yaml`](rules/slop-en.yaml)
+- **`pt-BR` (included community pack):** [`rules/slop-ptbr.yaml`](rules/slop-ptbr.yaml)
+- **Open call for maintainers:** `es`, `de`, `fr`, `ja`, `zh-CN`, `ko`
+
+Copy [`rules/slop-template.yaml`](rules/slop-template.yaml) to start a new locale pack and follow [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ---
 
@@ -177,11 +235,6 @@ Every MCP response is hard-capped at `<= 2,500` tokens. All commands emit clean 
 | `0` | `pass` | All blocking checks passed (or successful read command). |
 | `1` | `fail` | Deterministic blocking violation. Repair only the listed `violations[]` slots (max 2 loops). |
 | `2` | `incomplete` | Unresolved `[NEED: ...]` fact gap, indeterminate check, invalid input, or SSRF block. |
-
-### Supported Surfaces and Locales
-
-- **Surfaces:** `app_ui`, `website_landing`, `visual_piece`
-- **Locales:** `en-US` (primary), `pt-BR` (secondary, with locale length multipliers and Portuguese anti-slop rules)
 
 ---
 
@@ -241,17 +294,7 @@ Measured across 200 warm runs of `runFastGate` against `docs/proof-fixtures/land
 
 ## Contributing
 
-1. Run `npm install` (zero postinstall network hooks).
-2. Make focused changes with tests in `tests/` (native `node:test`).
-3. Verify before opening a PR:
-   ```bash
-   npm run build
-   npm run build:index
-   npm run eval:validate
-   npm test
-   npm run bench
-   ```
-4. If you modify `docs/proof-fixtures/`, re-run `npm run proof` so screenshots and `docs/proof/metrics.json` stay verifiable.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for local setup, adding community locale packs (`rules/slop-<locale>.yaml`), adding contrastive corpus pairs, and PR checks.
 
 ## License
 

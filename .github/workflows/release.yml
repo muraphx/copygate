@@ -1,0 +1,67 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Verify & Publish to npm
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build TypeScript and export JSON Schemas
+        run: npm run build
+
+      - name: Build offline SQLite + sqlite-vec corpus index
+        run: npm run build:index
+
+      - name: Validate eval dataset integrity
+        run: npm run eval:validate
+
+      - name: Run unit tests (Fast Gate + core suite)
+        run: npm test
+
+      - name: Validate server.json for Official MCP Registry
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const srv = JSON.parse(fs.readFileSync("server.json", "utf8"));
+            if (!srv.name || !srv.version || !Array.isArray(srv.packages) || srv.packages.length === 0) {
+              throw new Error("server.json missing required fields (name, version, packages)");
+            }
+            if (srv.version !== pkg.version) {
+              throw new Error(`Version mismatch: server.json=${srv.version}, package.json=${pkg.version}`);
+            }
+            if (srv.packages[0].version !== pkg.version) {
+              throw new Error(`Package version mismatch: server.json.packages[0]=${srv.packages[0].version}, package.json=${pkg.version}`);
+            }
+            console.log(`server.json valid: ${srv.name}@${srv.version}`);
+          '
+
+      - name: Dry-run npm package tarball
+        run: npm pack --dry-run
+
+      # Uses npm Trusted Publishing (OIDC) via `id-token: write`.
+      # Fallback if Trusted Publishing is not yet configured on npmjs.com:
+      # add `env: { NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} }` to this step.
+      - name: Publish to npm with provenance
+        run: npm publish --provenance --access public

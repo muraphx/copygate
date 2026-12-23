@@ -191,6 +191,8 @@ nonword: false
 raw:
   - '\b(vamos|iremos|estaremos|vai|ir[aá]|poder[aá]|dever[aá])\s+estar\s+[a-z\u00C0-\u00FF]+(ando|endo|indo)\b'
   - '\bpodendo\s+estar\s+[a-z\u00C0-\u00FF]+(ando|endo|indo)\b'
+  - '\bestar\s+[a-z\u00C0-\u00FF]+(ando|endo|indo)\b'
+  - '\bestaremos\s+[a-z\u00C0-\u00FF]+(ando|endo|indo)\b'
   - '\b(garantindo|proporcionando|permitindo|possibilitando)\s+assim\b'
   - '([a-z\u00C0-\u00FF]{4,}(ando|endo|indo)\b[^.!?]{0,40}){3,}'
 x_rule_id: SLOP.PTBR.GERUNDISM
@@ -238,3 +240,18 @@ x_locale: pt-BR
 x_surfaces: [app_ui, website_landing, visual_piece]
 x_only_slots: [hero_cta, cta_secondary, button_primary, button_secondary, cta_stamp]
 x_fix_hint: "Replace generic CTA '%s' with a specific verb + object (for example: 'Instalar CLI' or 'Exportar fatura PDF')."
+
+---
+extends: existence
+message: "Vague or exclamative error copy detected (pt-BR): '%s'. State what failed and how to recover."
+level: error
+ignorecase: true
+nonword: true
+raw:
+  - '\b(oo+ps|ops|eita)[!,]'
+x_rule_id: SLOP.PTBR.VAGUE_ERROR_EXCLAIM
+x_category: vague_error_copy
+x_confidence: certain
+x_locale: pt-BR
+x_surfaces: [app_ui, website_landing, visual_piece]
+x_fix_hint: "Remove '%s' and state what failed, why, and the concrete next action."
